@@ -1,0 +1,104 @@
+[gd_scene load_steps=7 format=3 uid="uid://be1bvp7k28jfe"]
+
+[ext_resource type="Texture2D" uid="uid://xbf3e3hr5wfh" path="res://assets/文字-标题.png" id="1_e5g8k"]
+[ext_resource type="Script" uid="uid://bwkriaw2lbmtl" path="res://code/menu.gd" id="1_vi6sp"]
+[ext_resource type="Texture2D" uid="uid://dcgqi4qoif22j" path="res://assets/按键-开始对局.png" id="2_8hxod"]
+[ext_resource type="Texture2D" uid="uid://b266mtxut7bd0" path="res://assets/按键-设置.png" id="3_bo06a"]
+[ext_resource type="Texture2D" uid="uid://c0awqnbly1rae" path="res://assets/按键-游戏指南&关于.png" id="4_15se8"]
+[ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="5_xs5te"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_vi6sp")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.976407, 0.98, 0.8722, 1)
+
+[node name="MoveUI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Logo" type="TextureRect" parent="MoveUI"]
+layout_mode = 1
+offset_left = 120.0
+offset_top = 88.0
+offset_right = 630.0
+offset_bottom = 400.0
+texture = ExtResource("1_e5g8k")
+expand_mode = 1
+
+[node name="Start" type="TextureButton" parent="MoveUI"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 144.0
+offset_top = -92.0
+offset_right = 571.0
+offset_bottom = 36.0
+grow_vertical = 2
+texture_normal = ExtResource("2_8hxod")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Settings" type="TextureButton" parent="MoveUI"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 144.0
+offset_top = 68.0
+offset_right = 571.0
+offset_bottom = 196.0
+grow_vertical = 2
+texture_normal = ExtResource("3_bo06a")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="GameGuide&About" type="TextureButton" parent="MoveUI"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 144.0
+offset_top = 220.0
+offset_right = 571.0
+offset_bottom = 348.0
+grow_vertical = 2
+texture_normal = ExtResource("4_15se8")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Exit" type="TextureButton" parent="MoveUI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 144.0
+offset_top = -160.0
+offset_right = 224.0
+offset_bottom = -80.0
+grow_vertical = 0
+texture_normal = ExtResource("5_xs5te")
+ignore_texture_size = true
+stretch_mode = 0
+
+[connection signal="button_up" from="MoveUI/Start" to="." method="_on_start"]
+[connection signal="button_up" from="MoveUI/Settings" to="." method="_on_settings"]
+[connection signal="button_up" from="MoveUI/GameGuide&About" to="." method="_on_game_guide_about"]
+[connection signal="button_up" from="MoveUI/Exit" to="." method="_on_exit"]

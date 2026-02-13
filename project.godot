@@ -1,0 +1,48 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
+[application]
+
+config/name="FourColorChess"
+run/main_scene="uid://be1bvp7k28jfe"
+config/features=PackedStringArray("4.6", "Mobile")
+boot_splash/bg_color=Color(0.976471, 0.980392, 0.870588, 1)
+boot_splash/show_image=false
+boot_splash/stretch_mode=0
+config/icon="uid://ciuxvpfl6v7n0"
+
+[autoload]
+
+Global="*res://code/global.gd"
+Ai="*res://code/ai.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="viewport"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="四色棋"
+
+[gui]
+
+theme/custom_font="uid://32tnhbttpgb"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

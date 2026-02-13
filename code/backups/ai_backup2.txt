@@ -1,0 +1,77 @@
+# 继承Ai算法
+extends "res://code/ai_algorithm.gd"
+
+# 定义多线程组，最佳走法组，Mutex同步互斥器，线程计数器
+var _threads := []
+var _best_move := {"score": -INF, "old_x": -1, "old_y": -1, "new_x": -1, "new_y": -1}
+var _mutex := Mutex.new()
+var _tasks_completed := 0
+
+
+func get_action(board) -> Dictionary:
+	# 获取Ai移动动作
+	# 清空状态
+	_best_move = {"score": -INF, "old_x": -1, "old_y": -1, "new_x": -1, "new_y": -1}
+	_tasks_completed = 0
+	# 获取所有第一层移动
+	var first_moves = get_chess_position(board, Global.rotate_list[Global.current_round])
+	# 获取CPU所有核心数
+	var cores := OS.get_processor_count()
+
+	for i in cores:
+		# 启动线程池
+		# 新建一个Thread
+		var t = Thread.new()
+		# 自动分配每个线程需要处理的棋子
+		var chess := first_moves.slice(i, first_moves.size(), cores)
+		t.start(_worker.bind(board.duplicate(true), chess))
+		_threads.append(t)
+		
+	# 等待结果
+	while _tasks_completed < cores:
+		await get_tree().process_frame
+	
+	# 清理线程
+	for t in _threads:
+		t.wait_to_finish()
+	_threads.clear()
+	
+	return _best_move
+
+
+func _worker(board, my_chess) -> void:
+	# 定义最佳移动
+	var best_move := {"score": -INF, "old_x": -1, "old_y": -1, "new_x": -1, "new_y": -1}
+	var alpha := -INF
+	
+	for chess in my_chess:
+		for action in Global.get_movable_location(board, chess.x, chess.y, false):
+			# 递归搜索每个棋子可以移动的位置
+			var temp_old_color: String = board[chess.y][chess.x]
+			var temp_new_color: String = board[action.y][action.x]
+			# 模拟落子
+			board[action.y][action.x] = board[chess.y][chess.x]
+			board[chess.y][chess.x] = "0"
+			# 递归搜索
+			var move := alpha_beta(board, alpha, -INF, 1, false)
+			# 撤回落子
+			board[chess.y][chess.x] = temp_old_color
+			board[action.y][action.x] = temp_new_color
+			# 赋值下棋的位置
+			move.old_x = chess.x
+			move.old_y = chess.y
+			move.new_x = action.x
+			move.new_y = action.y
+			
+			# 搜刮棋子移动最大的分数
+			if move.score > best_move.score:
+				best_move = move
+			# 更新当前最大分数值
+			alpha = max(alpha, best_move.score)
+	
+	# 更新全局最佳
+	_mutex.lock()
+	if best_move.score > _best_move.score:
+		_best_move = best_move
+	_tasks_completed += 1
+	_mutex.unlock()

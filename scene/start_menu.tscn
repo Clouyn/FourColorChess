@@ -1,0 +1,176 @@
+[gd_scene load_steps=6 format=3 uid="uid://tg2rj02ta573"]
+
+[ext_resource type="Script" uid="uid://cpdkbruqstqos" path="res://code/start_menu.gd" id="1_x6qk2"]
+[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_e43t8"]
+[ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="2_p6ge0"]
+[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_nld4k"]
+[ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="5_ffvpn"]
+
+[node name="StartMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_x6qk2")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.976407, 0.98, 0.8722, 1)
+
+[node name="Window" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("2_e43t8")
+
+[node name="Title" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 32.0
+offset_right = 600.0
+offset_bottom = 136.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 75
+text = "开始菜单"
+
+[node name="Back" type="TextureButton" parent="Window"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 252.0
+offset_bottom = 128.0
+texture_normal = ExtResource("3_nld4k")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="ModeTitle" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 232.0
+offset_right = 520.0
+offset_bottom = 304.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 50
+text = "游戏模式：双人模式"
+
+[node name="PairMode" type="Button" parent="Window"]
+layout_mode = 0
+offset_left = 552.0
+offset_top = 208.0
+offset_right = 848.0
+offset_bottom = 328.0
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/focus = ExtResource("2_p6ge0")
+theme_override_styles/hover = ExtResource("2_p6ge0")
+theme_override_styles/pressed = ExtResource("2_p6ge0")
+theme_override_styles/normal = ExtResource("2_e43t8")
+text = "双人模式"
+
+[node name="FourPersonMode" type="Button" parent="Window"]
+layout_mode = 0
+offset_left = 880.0
+offset_top = 208.0
+offset_right = 1176.0
+offset_bottom = 328.0
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/focus = ExtResource("2_p6ge0")
+theme_override_styles/hover = ExtResource("2_p6ge0")
+theme_override_styles/pressed = ExtResource("2_p6ge0")
+theme_override_styles/normal = ExtResource("2_e43t8")
+text = "四人模式"
+
+[node name="IsAIOpen" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 384.0
+offset_right = 376.0
+offset_bottom = 536.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 50
+text = "AI是否开启
+(仅支持双人）"
+
+[node name="AIOpen" type="TextureButton" parent="Window"]
+layout_mode = 0
+offset_left = 392.0
+offset_top = 400.0
+offset_right = 488.0
+offset_bottom = 496.0
+texture_normal = ExtResource("5_ffvpn")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="StartGame" type="Button" parent="Window"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = -192.0
+offset_right = 448.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 60
+theme_override_styles/focus = ExtResource("2_p6ge0")
+theme_override_styles/hover = ExtResource("2_p6ge0")
+theme_override_styles/pressed = ExtResource("2_p6ge0")
+theme_override_styles/normal = ExtResource("2_e43t8")
+text = "开始游戏"
+
+[node name="OnlineGame" type="Button" parent="Window"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 504.0
+offset_top = -192.0
+offset_right = 912.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 60
+theme_override_styles/focus = ExtResource("2_p6ge0")
+theme_override_styles/hover = ExtResource("2_p6ge0")
+theme_override_styles/pressed = ExtResource("2_p6ge0")
+theme_override_styles/normal = ExtResource("2_e43t8")
+text = "联机游戏"
+
+[connection signal="button_up" from="Window/Back" to="." method="_on_back"]
+[connection signal="button_up" from="Window/PairMode" to="." method="_on_pair_mode"]
+[connection signal="button_up" from="Window/FourPersonMode" to="." method="_on_four_person_mode"]
+[connection signal="button_up" from="Window/AIOpen" to="." method="_on_ai_open"]
+[connection signal="button_up" from="Window/StartGame" to="." method="_on_start_game"]
+[connection signal="button_up" from="Window/OnlineGame" to="." method="_on_online_game"]
