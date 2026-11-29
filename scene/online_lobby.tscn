@@ -1,0 +1,291 @@
+[gd_scene format=3 uid="uid://bmk0vs3xbccfy"]
+
+[ext_resource type="Script" uid="uid://cy0nws2cv7u4w" path="res://script/ui/online_lobby.gd" id="1_lobby"]
+[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_panel"]
+[ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="3_press"]
+[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="4_back"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_list"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.94, 0.87, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.45, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="OnlineLobby" type="Control" unique_id=57909477]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lobby")
+
+[node name="Background" type="ColorRect" parent="." unique_id=439774859]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.976, 0.98, 0.872, 1)
+
+[node name="Window" type="Panel" parent="." unique_id=1103859357]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("2_panel")
+
+[node name="Title" type="RichTextLabel" parent="Window" unique_id=1447825109]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 32.0
+offset_right = 800.0
+offset_bottom = 136.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 75
+text = "局域网联机"
+
+[node name="Back" type="TextureButton" parent="Window" unique_id=569088514]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 252.0
+offset_bottom = 128.0
+texture_normal = ExtResource("4_back")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="ModeTitle" type="RichTextLabel" parent="Window" unique_id=465885680]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 180.0
+offset_right = 1048.0
+offset_bottom = 240.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 44
+text = "游戏模式：双人模式（2 人）"
+
+[node name="PairMode" type="Button" parent="Window" unique_id=1818778021]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 240.0
+offset_right = 400.0
+offset_bottom = 320.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "双人模式"
+
+[node name="FourPersonMode" type="Button" parent="Window" unique_id=2094562631]
+layout_mode = 0
+offset_left = 416.0
+offset_top = 240.0
+offset_right = 768.0
+offset_bottom = 320.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "四人模式"
+
+[node name="NameLabel" type="Label" parent="Window" unique_id=341840931]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 360.0
+offset_right = 220.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 32
+text = "名字"
+
+[node name="NameEdit" type="LineEdit" parent="Window" unique_id=410466864]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 352.0
+offset_right = 700.0
+offset_bottom = 412.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 30
+text = "玩家"
+
+[node name="IPLabel" type="Label" parent="Window" unique_id=2046707725]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 440.0
+offset_right = 220.0
+offset_bottom = 500.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 32
+text = "IP"
+
+[node name="IPEdit" type="LineEdit" parent="Window" unique_id=1571632563]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 432.0
+offset_right = 700.0
+offset_bottom = 492.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 30
+text = "127.0.0.1"
+
+[node name="PortLabel" type="Label" parent="Window" unique_id=704209311]
+layout_mode = 0
+offset_left = 760.0
+offset_top = 440.0
+offset_right = 860.0
+offset_bottom = 500.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 32
+text = "端口"
+
+[node name="PortEdit" type="LineEdit" parent="Window" unique_id=1810508612]
+layout_mode = 0
+offset_left = 880.0
+offset_top = 432.0
+offset_right = 1100.0
+offset_bottom = 492.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 30
+text = "8080"
+
+[node name="CreateServer" type="Button" parent="Window" unique_id=1542626716]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 540.0
+offset_right = 380.0
+offset_bottom = 640.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "创建房间"
+
+[node name="JoinServer" type="Button" parent="Window" unique_id=1081371245]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 540.0
+offset_right = 732.0
+offset_bottom = 640.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "加入房间"
+
+[node name="LocalIP" type="Label" parent="Window" unique_id=1165476055]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 660.0
+offset_right = 1150.0
+offset_bottom = 760.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="PlayersTitle" type="Label" parent="Window" unique_id=522706366]
+layout_mode = 0
+offset_left = 1240.0
+offset_top = 180.0
+offset_right = 1800.0
+offset_bottom = 230.0
+theme_override_colors/font_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/font_size = 32
+text = "玩家"
+
+[node name="PlayersList" type="RichTextLabel" parent="Window" unique_id=1054095022]
+layout_mode = 0
+offset_left = 1240.0
+offset_top = 240.0
+offset_right = 1800.0
+offset_bottom = 760.0
+theme_override_colors/default_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/normal_font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_list")
+bbcode_enabled = true
+text = "等待玩家加入…"
+
+[node name="Status" type="Label" parent="Window" unique_id=346692353]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 800.0
+offset_right = 1800.0
+offset_bottom = 860.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="StartGame" type="Button" parent="Window" unique_id=86731643]
+visible = false
+layout_mode = 0
+offset_left = 1240.0
+offset_top = 880.0
+offset_right = 1800.0
+offset_bottom = 960.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "开始游戏"
+
+[node name="Hint" type="Label" parent="Window" unique_id=1506642070]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 900.0
+offset_right = 1150.0
+offset_bottom = 1000.0
+theme_override_colors/font_color = Color(0.45, 0.38, 0.26, 1)
+theme_override_font_sizes/font_size = 22
+text = "同一局域网内：房主创建房间，其他玩家输入房主的局域网 IP 加入；人满后由房主开始。"
+
+[connection signal="button_up" from="Window/Back" to="." method="_on_back"]
+[connection signal="button_up" from="Window/PairMode" to="." method="_on_pair_mode"]
+[connection signal="button_up" from="Window/FourPersonMode" to="." method="_on_four_mode"]
+[connection signal="button_up" from="Window/CreateServer" to="." method="_on_host"]
+[connection signal="button_up" from="Window/JoinServer" to="." method="_on_join"]
+[connection signal="button_up" from="Window/StartGame" to="." method="_on_start"]

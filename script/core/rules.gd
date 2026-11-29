@@ -46,6 +46,7 @@ var turns_without_capture: int = 0
 
 ## 行动历史，供 undo_last() 撤销。
 var _history: Array = []
+var _forced_draw: bool = false
 
 
 func _init(initial_mode: String = MODE_PAIR) -> void:
@@ -108,6 +109,7 @@ func new_game(game_mode: String = MODE_PAIR) -> void:
 	move_count = 0
 	turns_without_capture = 0
 	_history.clear()
+	_forced_draw = false
 
 
 ## 复制一份独立局面，供 AI 搜索推演使用。
@@ -119,6 +121,7 @@ func clone():
 	copy.move_count = move_count
 	copy.turns_without_capture = turns_without_capture
 	copy._history = _history.duplicate(true)
+	copy._forced_draw = _forced_draw
 	return copy
 
 
@@ -168,6 +171,14 @@ func active_players() -> Array:
 
 ## 结果：仅剩一位玩家时该玩家获胜；全员淘汰为平局。
 func check_result() -> Dictionary:
+	if _forced_draw:
+		return {
+			"over": true,
+			"winner": -1,
+			"draw": true,
+			"reason": "repetition",
+			"active": active_players(),
+		}
 	var alive := active_players()
 	if alive.size() <= 1:
 		return {
@@ -181,6 +192,11 @@ func check_result() -> Dictionary:
 
 func is_game_over() -> bool:
 	return check_result()["over"]
+
+
+## 由对局控制层判定“重复局面”后调用；之后 check_result 返回平局。
+func force_draw() -> void:
+	_forced_draw = true
 
 
 # ---------------------------------------------------------------- 着法生成

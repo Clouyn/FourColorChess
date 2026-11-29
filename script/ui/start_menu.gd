@@ -21,6 +21,8 @@ func _ready() -> void:
 	mode_title.text = "游戏模式：双人模式"
 	ai_open.texture_normal = load("res://assets/按键-false.png")
 	_update_difficulty_text()
+	if has_node("Window/OnlineGame"):
+		$Window/OnlineGame.pressed.connect(_on_online_game)
 
 	var viewport_size := get_viewport_rect().size
 	initial()
@@ -63,6 +65,10 @@ func _on_start_game() -> void:
 	# 正常开局，清掉可能残留的复盘棋谱。
 	Global.replay_record = {}
 	get_tree().change_scene_to_file("res://scene/board3d.tscn")
+
+
+func _on_online_game() -> void:
+	get_tree().change_scene_to_file("res://scene/online_lobby.tscn")
 
 
 func _on_import_record() -> void:

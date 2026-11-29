@@ -1,0 +1,357 @@
+class_name FourColorNetGame
+extends Node
+
+## 局域网联机：WebSocket 直连，房主权威。
+## 负责玩家名单、颜色、连接状态、聊天和局面同步；规则判定仍在 GameController。
+
+signal players_changed
+signal chat_received(sender: String, color: String, text: String)
+signal connected_ok
+signal connection_failed
+signal server_lost
+signal action_requested(action: Dictionary, sender_id: int)
+signal state_received(state: Dictionary)
+
+const DEFAULT_PORT := 8080
+const PAIR_CAPACITY := 2
+const FOUR_CAPACITY := 4
+const COLORS := {
+	"pair": ["#c0392b", "#2f5fa8"],
+	"four": ["#c0392b", "#2e8b57", "#2f5fa8", "#b8860b"],
+}
+
+var peer: WebSocketMultiplayerPeer = null
+var is_online: bool = false
+var is_server: bool = false
+var mode: String = "pair"
+var players: Array = []
+var local_index: int = -1
+var local_name: String = "玩家"
+var game_running: bool = false
+var last_state: Dictionary = {}
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+
+func _exit_tree() -> void:
+	_close_peer()
+
+
+# ---------------------------------------------------------------- 查询
+
+func capacity() -> int:
+	return FOUR_CAPACITY if mode == "four" else PAIR_CAPACITY
+
+
+func color_for_index(index: int) -> String:
+	var colors: Array = COLORS.get(mode, COLORS["pair"])
+	if index < 0 or index >= colors.size():
+		return "#8b5a2b"
+	return str(colors[index])
+
+
+func player_by_id(id: int) -> Dictionary:
+	for p in players:
+		if int(p.get("id", -1)) == id:
+			return p
+	return {}
+
+
+func player_by_index(index: int) -> Dictionary:
+	for p in players:
+		if int(p.get("index", -1)) == index:
+			return p
+	return {}
+
+
+func player_index_of_peer(id: int) -> int:
+	var p := player_by_id(id)
+	return int(p.get("index", -1)) if not p.is_empty() else -1
+
+
+func player_name_for_index(index: int) -> String:
+	var p := player_by_index(index)
+	return str(p.get("name", "")) if not p.is_empty() else ""
+
+
+func online_count() -> int:
+	var n := 0
+	for p in players:
+		if bool(p.get("online", false)):
+			n += 1
+	return n
+
+
+func _next_free_index() -> int:
+	var used := {}
+	for p in players:
+		used[int(p.get("index", -1))] = true
+	for i in range(capacity()):
+		if not used.has(i):
+			return i
+	return -1
+
+
+# ---------------------------------------------------------------- 房间
+
+func host_game(game_mode: String, player_name: String, port: int) -> int:
+	_close_peer()
+	mode = "four" if game_mode == "four" else "pair"
+	local_name = player_name.strip_edges()
+	if local_name.is_empty():
+		local_name = "房主"
+	peer = WebSocketMultiplayerPeer.new()
+	var err := peer.create_server(port)
+	if err != OK:
+		peer = null
+		return err
+	multiplayer.multiplayer_peer = peer
+	is_online = true
+	is_server = true
+	local_index = 0
+	players = [{
+		"id": multiplayer.get_unique_id(),
+		"index": 0,
+		"name": local_name,
+		"color": color_for_index(0),
+		"online": true,
+	}]
+	players_changed.emit()
+	return OK
+
+
+func join_game(ip: String, port: int, player_name: String) -> int:
+	_close_peer()
+	mode = "pair"
+	local_name = player_name.strip_edges()
+	if local_name.is_empty():
+		local_name = "玩家"
+	var host := ip.strip_edges()
+	if host.is_empty():
+		host = "127.0.0.1"
+	if not host.begins_with("ws://") and not host.begins_with("wss://"):
+		host = "ws://" + host
+	peer = WebSocketMultiplayerPeer.new()
+	var err := peer.create_client("%s:%d" % [host, port])
+	if err != OK:
+		peer = null
+		return err
+	multiplayer.multiplayer_peer = peer
+	is_online = true
+	is_server = false
+	players = []
+	local_index = -1
+	return OK
+
+
+func leave() -> void:
+	if peer == null and not is_online:
+		return
+	_close_peer()
+	players_changed.emit()
+
+
+func _close_peer() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer = null
+	if peer != null:
+		peer.close()
+		peer = null
+	is_online = false
+	is_server = false
+	players = []
+	local_index = -1
+	game_running = false
+	last_state = {}
+
+
+# ---------------------------------------------------------------- 连接回调
+
+func _on_peer_connected(id: int) -> void:
+	if not is_server:
+		return
+	if online_count() >= capacity():
+		peer.disconnect_peer(id, true)
+		return
+	var idx := _next_free_index()
+	if idx < 0:
+		peer.disconnect_peer(id, true)
+		return
+	players.append({
+		"id": id,
+		"index": idx,
+		"name": "玩家%d" % (idx + 1),
+		"color": color_for_index(idx),
+		"online": true,
+	})
+	_sync_players()
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not is_server:
+		return
+	var p := player_by_id(id)
+	if p.is_empty():
+		return
+	if game_running:
+		p["online"] = false
+		_sync_players()
+		_broadcast_chat("系统", "#8b5a2b", "%s 已掉线" % str(p["name"]))
+	else:
+		for i in range(players.size()):
+			if int(players[i].get("id", -1)) == id:
+				players.remove_at(i)
+				break
+		_sync_players()
+
+
+func _on_connected_to_server() -> void:
+	connected_ok.emit()
+	register_player.rpc_id(1, local_name)
+
+
+@rpc("any_peer")
+func register_player(new_name: String) -> void:
+	if not is_server:
+		return
+	var p := player_by_id(multiplayer.get_remote_sender_id())
+	if p.is_empty():
+		return
+	var nm := new_name.strip_edges()
+	if not nm.is_empty():
+		p["name"] = nm
+	_sync_players()
+
+
+func _on_connection_failed() -> void:
+	_close_peer()
+	connection_failed.emit()
+
+
+func _on_server_disconnected() -> void:
+	_close_peer()
+	server_lost.emit()
+
+
+# ---------------------------------------------------------------- 名单同步
+
+@rpc("authority")
+func sync_players(new_mode: String, data: Array) -> void:
+	mode = "four" if new_mode == "four" else "pair"
+	players = data
+	_refresh_local_index()
+	players_changed.emit()
+
+
+func _sync_players() -> void:
+	var data: Array = players.duplicate(true)
+	sync_players.rpc(mode, data)
+	sync_players(mode, data)
+
+
+func _refresh_local_index() -> void:
+	local_index = -1
+	var my_id := multiplayer.get_unique_id()
+	for p in players:
+		if int(p.get("id", -1)) == my_id:
+			local_index = int(p.get("index", -1))
+			break
+
+
+# ---------------------------------------------------------------- 开局 / 局面
+
+func start_game() -> void:
+	if not is_server:
+		return
+	if online_count() < capacity():
+		return
+	game_running = true
+	_begin_game()
+	start_game_rpc.rpc(mode)
+
+
+@rpc("authority")
+func start_game_rpc(new_mode: String) -> void:
+	mode = "four" if new_mode == "four" else "pair"
+	_begin_game()
+
+
+func _begin_game() -> void:
+	game_running = true
+	is_online = true
+	last_state = {}
+	Global.game_mode = mode
+	Global.is_ai_open = false
+	Global.replay_record = {}
+	get_tree().change_scene_to_file("res://scene/board3d.tscn")
+
+
+## 客户端把本地走子请求发给房主（房主统一校验、执行并广播局面）。
+func submit_action(action: Dictionary) -> void:
+	if not is_online or is_server:
+		return
+	request_action.rpc_id(1, action)
+
+
+@rpc("any_peer")
+func request_action(action: Dictionary) -> void:
+	if not is_server:
+		return
+	action_requested.emit(action, multiplayer.get_remote_sender_id())
+
+
+func broadcast_state(rules, action: Dictionary) -> void:
+	if not is_server:
+		return
+	var state := {
+		"board": rules.board.duplicate(),
+		"current_player": rules.current_player,
+		"move_count": rules.move_count,
+		"turns_without_capture": rules.turns_without_capture,
+		"action": action.duplicate(true) if not action.is_empty() else {},
+	}
+	apply_state.rpc(state)
+
+
+@rpc("authority")
+func apply_state(state: Dictionary) -> void:
+	last_state = state.duplicate(true)
+	state_received.emit(state)
+
+
+# ---------------------------------------------------------------- 聊天
+
+func send_chat(text: String) -> void:
+	var t := text.strip_edges()
+	if t.is_empty() or not is_online:
+		return
+	if is_server:
+		_broadcast_chat(local_name, color_for_index(local_index), t)
+	else:
+		request_chat.rpc_id(1, t)
+
+
+@rpc("any_peer")
+func request_chat(text: String) -> void:
+	if not is_server:
+		return
+	var p := player_by_id(multiplayer.get_remote_sender_id())
+	if p.is_empty():
+		return
+	_broadcast_chat(str(p["name"]), str(p["color"]), text)
+
+
+@rpc("authority")
+func receive_chat(sender: String, color: String, text: String) -> void:
+	chat_received.emit(sender, color, text)
+
+
+func _broadcast_chat(sender: String, color: String, text: String) -> void:
+	receive_chat.rpc(sender, color, text)
+	chat_received.emit(sender, color, text)

@@ -10,6 +10,7 @@ const RecordDialogs = preload("res://script/game/record_dialogs.gd")
 const ReplayPanel = preload("res://script/game/replay_panel.gd")
 const ReplayController = preload("res://script/game/replay_controller.gd")
 const GameController = preload("res://script/game/game_controller.gd")
+const OnlinePanel = preload("res://script/game/online_panel.gd")
 
 var view
 var hud
@@ -18,7 +19,10 @@ var dialogs
 var replay_panel
 var replay
 var game
+var online_panel
 var _leave_requested: bool = false
+
+@onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 
 func _ready() -> void:
@@ -55,6 +59,12 @@ func _ready() -> void:
 	add_child(replay)
 	replay.setup(view, replay_panel, hud, dialogs, game)
 
+	if net_game.is_online:
+		online_panel = OnlinePanel.new()
+		online_panel.name = "OnlinePanel"
+		$UI.add_child(online_panel)
+		online_panel.setup()
+
 	hud.back_pressed.connect(_on_back)
 	hud.save_pressed.connect(game.save_record)
 
@@ -76,6 +86,8 @@ func _on_back() -> void:
 	if _leave_requested:
 		return
 	_leave_requested = true
+	if net_game.is_online:
+		net_game.leave()
 	replay.leave()
 	game.request_leave()
 	if game.is_ai_running():

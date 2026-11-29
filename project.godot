@@ -24,8 +24,9 @@ config/icon="uid://ciuxvpfl6v7n0"
 
 [autoload]
 
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 Global="*res://script/global.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+NetGame="*res://script/net/net_game.gd"
 
 [display]
 
@@ -33,6 +34,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [dotnet]
 
@@ -48,6 +50,7 @@ theme/custom_font="uid://32tnhbttpgb"
 
 [rendering]
 
+renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/use_taa=true
+anti_aliasing/quality/screen_space_aa=1

@@ -6,10 +6,16 @@ extends Node
 const Rules = preload("res://script/core/rules.gd")
 const AiEngine = preload("res://script/core/ai_engine.gd")
 
+## 触摸/鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
+const TAP_MAX_DISTANCE := 20.0
+## 人机模式：同一局面（棋盘 + 当前玩家）出现 5 次即自动平局。
+const REPETITION_DRAW_LIMIT := 5
+
 var rules
 var mode_label: String = ""
 var use_ai: bool = false
 var ai_level: int = 2
+var net_online: bool = false
 
 var game_over: bool = false
 var selected_index: int = -1
@@ -21,6 +27,12 @@ var _runner
 var _dialogs
 var _ai_running: bool = false
 var _leave_requested: bool = false
+var _press_active: bool = false
+var _press_pos: Vector2 = Vector2.ZERO
+var _tap_cancelled: bool = false
+var _position_counts: Dictionary = {}
+
+@onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 
 func setup(view, hud, runner, dialogs) -> void:
@@ -28,20 +40,29 @@ func setup(view, hud, runner, dialogs) -> void:
 	_hud = hud
 	_runner = runner
 	_dialogs = dialogs
+	if net_game.is_online:
+		net_game.action_requested.connect(_on_net_action_requested)
+		net_game.state_received.connect(_on_net_state)
+		net_game.server_lost.connect(_on_net_server_lost)
 
 
 ## 开始一局新棋（模式 / AI 设置取自 Global）。
 func start_normal() -> void:
 	var mode := "four" if Global.game_mode == "four" else "pair"
-	use_ai = Global.is_ai_open
+	net_online = net_game.is_online
+	use_ai = Global.is_ai_open and not net_online
 	ai_level = clampi(Global.ai_level, 1, Global.DIFFICULTY.size())
 	rules = Rules.new(mode)
-	mode_label = _make_mode_label(mode, use_ai, ai_level)
+	if net_online:
+		mode_label = "联机·" + ("四人模式" if mode == "four" else "双人模式")
+	else:
+		mode_label = _make_mode_label(mode, use_ai, ai_level)
 	_enter_game()
 
 
 ## 从复盘局面继续（棋盘、历史由传入的 rules 携带）。
 func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int) -> void:
+	net_online = false
 	rules = state
 	use_ai = use_ai_flag
 	Global.game_mode = mode
@@ -71,9 +92,12 @@ func _enter_game() -> void:
 	_ai_running = false
 	_leave_requested = false
 	_hud.set_normal_mode()
-	_hud.set_save_visible(true)
+	_hud.set_save_visible(not net_online or net_game.is_server)
 	_view.sync_pieces(rules.board)
+	_reset_repetition()
 	_update_status()
+	if net_online and not net_game.is_server and not net_game.last_state.is_empty():
+		_on_net_state(net_game.last_state)
 	_after_turn()
 
 
@@ -83,18 +107,43 @@ func save_record() -> void:
 
 func handle_input(event: InputEvent) -> void:
 	if _ai_running:
+		_press_active = false
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		if net_online:
+			return
 		get_tree().reload_current_scene()
 		return
 	if game_over:
+		_press_active = false
+		return
+	if net_online and rules.current_player != net_game.local_index:
+		_press_active = false
 		return
 	if use_ai and rules.current_player != 0:
+		_press_active = false
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var index: int = _view.pick_index(event.position)
-		if index >= 0:
-			_handle_click(index)
+	if event is InputEventScreenTouch:
+		# 第二根手指按下（双指缩放）时，取消这次点选。
+		if event.pressed and event.index > 0:
+			_tap_cancelled = true
+		return
+	if event is InputEventScreenDrag:
+		if _press_active and event.position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
+			_tap_cancelled = true
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press_active = true
+			_press_pos = event.position
+			_tap_cancelled = false
+		elif _press_active:
+			_press_active = false
+			if not _tap_cancelled and event.position.distance_to(_press_pos) <= TAP_MAX_DISTANCE:
+				var index: int = _view.pick_index(event.position)
+				if index >= 0:
+					_handle_click(index)
+			_tap_cancelled = false
 
 
 # ---------------------------------------------------------------- 交互
@@ -150,6 +199,9 @@ func _reset_selection() -> void:
 
 
 func _execute(action: Dictionary) -> void:
+	if net_online and not net_game.is_server:
+		net_game.submit_action(action)
+		return
 	if _apply_action(action):
 		_after_turn()
 
@@ -166,7 +218,48 @@ func _apply_action(action: Dictionary) -> bool:
 	_view.apply_move_visual(from_index, to_index, type)
 	_reset_selection()
 	rules.end_turn()
+	_track_repetition()
+	if net_online and net_game.is_server:
+		net_game.broadcast_state(rules, action)
 	return true
+
+
+# ---------------------------------------------------------------- 联机同步
+
+func _on_net_action_requested(action: Dictionary, sender_id: int) -> void:
+	if not net_online or not net_game.is_server or game_over or _ai_running:
+		return
+	if net_game.player_index_of_peer(sender_id) != rules.current_player:
+		return
+	_execute(action)
+
+
+## 客户端收到房主广播的局面：直接替换本地规则状态，再补走子动画。
+func _on_net_state(state: Dictionary) -> void:
+	if not net_online or net_game.is_server:
+		return
+	if state.has("board"):
+		var new_board: Array = state["board"]
+		rules.board = new_board.duplicate()
+	rules.current_player = int(state.get("current_player", rules.current_player))
+	rules.move_count = int(state.get("move_count", rules.move_count))
+	rules.turns_without_capture = int(
+		state.get("turns_without_capture", rules.turns_without_capture))
+	var action: Dictionary = state.get("action", {})
+	_reset_selection()
+	if not action.is_empty():
+		_view.apply_move_visual(
+			int(action.get("from", 0)), int(action.get("to", 0)), str(action.get("type", "")))
+	else:
+		_view.sync_pieces(rules.board)
+	_update_status()
+
+
+func _on_net_server_lost() -> void:
+	if not net_online:
+		return
+	game_over = true
+	_hud.set_status("房主已断开，对局结束")
 
 
 # ---------------------------------------------------------------- 回合 / AI
@@ -227,20 +320,52 @@ func wait_until_idle() -> void:
 
 # ---------------------------------------------------------------- 状态
 
+func _reset_repetition() -> void:
+	_position_counts.clear()
+	if use_ai:
+		_position_counts[_position_key()] = 1
+
+
+func _position_key() -> String:
+	return "%d|%s" % [rules.current_player, str(rules.board)]
+
+
+func _track_repetition() -> void:
+	if not use_ai:
+		return
+	var key := _position_key()
+	var count := int(_position_counts.get(key, 0)) + 1
+	_position_counts[key] = count
+	if count >= REPETITION_DRAW_LIMIT:
+		rules.force_draw()
+
+
 func _update_status() -> void:
 	var result: Dictionary = rules.check_result()
+	var color_index: int = rules.current_player
 	if bool(result.get("over", false)):
 		game_over = true
 		var winner: int = int(result.get("winner", -1))
 		if winner >= 0:
+			color_index = winner
 			_hud.set_status("%s 获胜！" % _player_name(winner))
+		elif str(result.get("reason", "")) == "repetition":
+			_hud.set_status("平局（重复局面）")
 		else:
 			_hud.set_status("平局")
 	else:
 		_hud.set_status("%s　当前回合：%s" % [mode_label, _player_name(rules.current_player)])
+	if net_online:
+		_hud.set_status_color(Color(net_game.color_for_index(color_index)))
+	else:
+		_hud.set_status_color(Color(0.22, 0.16, 0.10))
 
 
 func _player_name(player_index: int) -> String:
+	if net_online:
+		var net_name: String = net_game.player_name_for_index(player_index)
+		if not net_name.is_empty():
+			return net_name
 	if rules.mode == "four":
 		var names := {"R": "红方", "G": "绿方", "B": "蓝方", "Y": "黄方"}
 		return str(names.get(str(rules.players[player_index][0]), "玩家"))

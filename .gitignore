@@ -4,6 +4,8 @@
 /project/
 /renders/
 /addons/
+/tests/
+/text/
 
 # Blender 自动备份（源文件 four_color_chess.blend 会被记录）
 *.blend1

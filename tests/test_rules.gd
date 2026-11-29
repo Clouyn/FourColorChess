@@ -319,3 +319,14 @@ func test_capture_resets_idle_counter() -> void:
 	assert_eq(r.turns_without_capture, 0, "吃子后清零")
 	r.apply({"from": 24, "to": 25, "type": "move"})
 	assert_eq(r.turns_without_capture, 1, "非吃子行动累加")
+
+
+func test_forced_repetition_draw() -> void:
+	r = Rules.new("pair")
+	assert_false(bool(r.check_result()["over"]), "开局不应结束")
+	r.force_draw()
+	var res: Dictionary = r.check_result()
+	assert_true(bool(res["over"]), "强制平局应结束对局")
+	assert_eq(int(res["winner"]), -1, "平局没有胜者")
+	assert_eq(str(res["reason"]), "repetition", "原因应为重复局面")
+	assert_true(bool(res["draw"]), "应标记为平局")
