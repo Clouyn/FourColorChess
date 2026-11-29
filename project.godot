@@ -14,9 +14,9 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="FourColorChess"
-run/main_scene="uid://be1bvp7k28jfe"
-config/features=PackedStringArray("4.6", "Mobile")
+config/name="FourColorChess-3D"
+run/main_scene="res://scene/menu.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.976471, 0.980392, 0.870588, 1)
 boot_splash/show_image=false
 boot_splash/stretch_mode=0
@@ -24,19 +24,23 @@ config/icon="uid://ciuxvpfl6v7n0"
 
 [autoload]
 
-Global="*res://code/global.gd"
-Ai="*res://code/ai.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+Global="*res://script/global.gd"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [dotnet]
 
 project/assembly_name="四色棋"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
 [gui]
 
@@ -44,5 +48,6 @@ theme/custom_font="uid://32tnhbttpgb"
 
 [rendering]
 
-renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/use_taa=true

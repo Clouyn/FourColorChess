@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://clfmscfxg102p"]
 
-[ext_resource type="Script" uid="uid://3h7ryqx43mwe" path="res://code/settings_menu.gd" id="1_31521"]
+[ext_resource type="Script" uid="uid://3h7ryqx43mwe" path="res://script/ui/settings_menu.gd" id="1_31521"]
 [ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_3a7w7"]
 [ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_hf3sh"]
 [ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="4_8jiws"]

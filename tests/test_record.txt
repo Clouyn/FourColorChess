@@ -1,0 +1,14 @@
+# 四色棋棋谱 / Four Color Chess Record
+version: 1
+mode: pair
+ai_level: 0
+date: 2026-12-01 12:00:00
+result: ongoing
+moves: 2
+
+# 坐标 1~7；R红 G绿 B蓝 Y黄；M走 J跳 A攻
+# 每手格式：原位置+颜色+行动+新位置，例：21RM22 = 红从 (2,1) 走到 (2,2)
+## Moves
+
+1. 21RM22  # 红 (2,1)→(2,2) 走
+2. 27BM26  # 蓝 (2,7)→(2,6) 走

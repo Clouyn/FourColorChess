@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://1fr01ncb4aes"]
+
+[ext_resource type="Script" path="res://script/game/board3d.gd" id="1_board"]
+
+[node name="Board3D" type="Node3D" unique_id=733628718]
+script = ExtResource("1_board")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1006540578]
+
+[node name="Status" type="Label" parent="UI" unique_id=1607578566]
+offset_left = 36.0
+offset_top = 24.0
+offset_right = 760.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_colors/font_shadow_color = Color(1, 1, 1, 0.35)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 36
+text = "四色棋"
+
+[node name="Hint" type="Label" parent="UI" unique_id=845783827]
+offset_left = 38.0
+offset_top = 80.0
+offset_right = 980.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
+theme_override_font_sizes/font_size = 19
+text = "左键：选择 / 落子    右键拖动：旋转视角    滚轮：缩放    R：重开"
+
+[node name="Back" type="Button" parent="UI" unique_id=1608119389]
+offset_left = 38.0
+offset_top = 122.0
+offset_right = 178.0
+offset_bottom = 176.0
+theme_override_font_sizes/font_size = 20
+text = "返回菜单"
+
+[node name="SaveRecord" type="Button" parent="UI" unique_id=2125766917]
+offset_left = 190.0
+offset_top = 122.0
+offset_right = 370.0
+offset_bottom = 176.0
+theme_override_font_sizes/font_size = 20
+text = "保存棋谱"

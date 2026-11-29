@@ -1,10 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://tg2rj02ta573"]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" uid="uid://cpdkbruqstqos" path="res://code/start_menu.gd" id="1_x6qk2"]
-[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_e43t8"]
-[ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="2_p6ge0"]
-[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_nld4k"]
-[ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="5_ffvpn"]
+[ext_resource type="Script" path="res://script/ui/start_menu.gd" id="1_script"]
+[ext_resource type="StyleBox" path="res://assets/theme/menu.tres" id="2_panel"]
+[ext_resource type="StyleBox" path="res://assets/theme/menu_press.tres" id="3_press"]
+[ext_resource type="Texture2D" path="res://assets/按键-返回.png" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/按键-false.png" id="5_ai"]
 
 [node name="StartMenu" type="Control"]
 layout_mode = 3
@@ -13,7 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_x6qk2")
+script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -35,7 +35,7 @@ offset_right = -40.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("2_e43t8")
+theme_override_styles/panel = ExtResource("2_panel")
 
 [node name="Title" type="RichTextLabel" parent="Window"]
 layout_mode = 0
@@ -53,7 +53,7 @@ offset_left = 40.0
 offset_top = 40.0
 offset_right = 252.0
 offset_bottom = 128.0
-texture_normal = ExtResource("3_nld4k")
+texture_normal = ExtResource("4_back")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -61,7 +61,7 @@ stretch_mode = 0
 layout_mode = 0
 offset_left = 48.0
 offset_top = 232.0
-offset_right = 520.0
+offset_right = 1020.0
 offset_bottom = 304.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 50
@@ -79,10 +79,10 @@ theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/focus = ExtResource("2_p6ge0")
-theme_override_styles/hover = ExtResource("2_p6ge0")
-theme_override_styles/pressed = ExtResource("2_p6ge0")
-theme_override_styles/normal = ExtResource("2_e43t8")
+theme_override_styles/focus = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/normal = ExtResource("2_panel")
 text = "双人模式"
 
 [node name="FourPersonMode" type="Button" parent="Window"]
@@ -97,32 +97,70 @@ theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
 theme_override_font_sizes/font_size = 50
-theme_override_styles/focus = ExtResource("2_p6ge0")
-theme_override_styles/hover = ExtResource("2_p6ge0")
-theme_override_styles/pressed = ExtResource("2_p6ge0")
-theme_override_styles/normal = ExtResource("2_e43t8")
+theme_override_styles/focus = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/normal = ExtResource("2_panel")
 text = "四人模式"
+
+[node name="ModeDesc" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 384.0
+offset_right = 1200.0
+offset_bottom = 500.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 32
+text = "双人：红绿 vs 蓝黄，双方轮流行动
+四人：红 / 绿 / 蓝 / 黄 各自为战，按 红→绿→蓝→黄 轮流行动"
 
 [node name="IsAIOpen" type="RichTextLabel" parent="Window"]
 layout_mode = 0
 offset_left = 48.0
-offset_top = 384.0
-offset_right = 376.0
-offset_bottom = 536.0
+offset_top = 536.0
+offset_right = 300.0
+offset_bottom = 606.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 50
-text = "AI是否开启
-(仅支持双人）"
+theme_override_font_sizes/normal_font_size = 40
+text = "人机对战"
 
 [node name="AIOpen" type="TextureButton" parent="Window"]
 layout_mode = 0
-offset_left = 392.0
-offset_top = 400.0
-offset_right = 488.0
-offset_bottom = 496.0
-texture_normal = ExtResource("5_ffvpn")
+offset_left = 320.0
+offset_top = 532.0
+offset_right = 416.0
+offset_bottom = 628.0
+texture_normal = ExtResource("5_ai")
 ignore_texture_size = true
 stretch_mode = 0
+
+[node name="Difficulty" type="Button" parent="Window"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 648.0
+offset_right = 520.0
+offset_bottom = 728.0
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/focus = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/normal = ExtResource("2_panel")
+text = "难度：普通"
+
+[node name="AIHint" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 756.0
+offset_right = 1200.0
+offset_bottom = 856.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 28
+text = "人机：你执红（双人执红绿），其余玩家由 AI 操作"
 
 [node name="StartGame" type="Button" parent="Window"]
 layout_mode = 1
@@ -140,13 +178,13 @@ theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
 theme_override_font_sizes/font_size = 60
-theme_override_styles/focus = ExtResource("2_p6ge0")
-theme_override_styles/hover = ExtResource("2_p6ge0")
-theme_override_styles/pressed = ExtResource("2_p6ge0")
-theme_override_styles/normal = ExtResource("2_e43t8")
+theme_override_styles/focus = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/normal = ExtResource("2_panel")
 text = "开始游戏"
 
-[node name="OnlineGame" type="Button" parent="Window"]
+[node name="ImportRecord" type="Button" parent="Window"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -162,15 +200,16 @@ theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
 theme_override_font_sizes/font_size = 60
-theme_override_styles/focus = ExtResource("2_p6ge0")
-theme_override_styles/hover = ExtResource("2_p6ge0")
-theme_override_styles/pressed = ExtResource("2_p6ge0")
-theme_override_styles/normal = ExtResource("2_e43t8")
-text = "联机游戏"
+theme_override_styles/focus = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/normal = ExtResource("2_panel")
+text = "导入棋谱"
 
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
+[connection signal="button_up" from="Window/ImportRecord" to="." method="_on_import_record"]
 [connection signal="button_up" from="Window/PairMode" to="." method="_on_pair_mode"]
 [connection signal="button_up" from="Window/FourPersonMode" to="." method="_on_four_person_mode"]
 [connection signal="button_up" from="Window/AIOpen" to="." method="_on_ai_open"]
+[connection signal="button_up" from="Window/Difficulty" to="." method="_on_difficulty"]
 [connection signal="button_up" from="Window/StartGame" to="." method="_on_start_game"]
-[connection signal="button_up" from="Window/OnlineGame" to="." method="_on_online_game"]

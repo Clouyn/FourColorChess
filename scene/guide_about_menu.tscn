@@ -1,21 +1,20 @@
-[gd_scene load_steps=6 format=3 uid="uid://3q2y1i524mit"]
+[gd_scene format=3 uid="uid://08x4sa5y12bc"]
 
-[ext_resource type="Script" uid="uid://2h32ojxxpodg" path="res://code/guide_about_menu.gd" id="1_8n5hx"]
-[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_r1o1n"]
-[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_2o1hl"]
-[ext_resource type="Texture2D" uid="uid://detv51nbkxawq" path="res://assets/云了.png" id="4_2o1hl"]
-[ext_resource type="Texture2D" uid="uid://jhht6qdeirv1" path="res://assets/一只小板凳.png" id="4_r1o1n"]
+[ext_resource type="Script" uid="uid://2h32ojxxpodg" path="res://script/ui/guide_about_menu.gd" id="1_script"]
+[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_back"]
+[ext_resource type="Texture2D" uid="uid://detv51nbkxawq" path="res://assets/云了.png" id="4_cloud"]
 
-[node name="GuideAboutMenu" type="Control"]
+[node name="GuideAboutMenu" type="Control" unique_id=8289502]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_8n5hx")
+script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1359264342]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.976407, 0.98, 0.8722, 1)
 
-[node name="Window" type="Panel" parent="."]
+[node name="Window" type="Panel" parent="." unique_id=13990011]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,9 +34,9 @@ offset_right = -40.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("2_r1o1n")
+theme_override_styles/panel = ExtResource("2_panel")
 
-[node name="Title" type="RichTextLabel" parent="Window"]
+[node name="Title" type="RichTextLabel" parent="Window" unique_id=1267192043]
 layout_mode = 0
 offset_left = 288.0
 offset_top = 32.0
@@ -47,17 +46,17 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 75
 text = "游戏指南&关于"
 
-[node name="Back" type="TextureButton" parent="Window"]
+[node name="Back" type="TextureButton" parent="Window" unique_id=1701979503]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
 offset_right = 252.0
 offset_bottom = 128.0
-texture_normal = ExtResource("3_2o1hl")
+texture_normal = ExtResource("3_back")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="About" type="RichTextLabel" parent="Window"]
+[node name="About" type="RichTextLabel" parent="Window" unique_id=889743444]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 176.0
@@ -65,19 +64,19 @@ offset_right = 536.0
 offset_bottom = 352.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 60
-text = "_(:з」∠)_ 施工中
+text = "四色棋 3D 版
 By Clouyn"
 
-[node name="CloudPhoto" type="TextureRect" parent="Window"]
+[node name="CloudPhoto" type="TextureRect" parent="Window" unique_id=366479553]
 layout_mode = 0
 offset_left = 568.0
 offset_top = 224.0
 offset_right = 721.0
 offset_bottom = 328.0
-texture = ExtResource("4_2o1hl")
+texture = ExtResource("4_cloud")
 expand_mode = 1
 
-[node name="Webpage1" type="RichTextLabel" parent="Window"]
+[node name="Webpage1" type="RichTextLabel" parent="Window" unique_id=1077996739]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 360.0
@@ -88,7 +87,7 @@ theme_override_font_sizes/normal_font_size = 60
 bbcode_enabled = true
 text = "[url=https://www.bilibili.com/video/BV1uXdRYHEg6/]介绍视频[/url]"
 
-[node name="Webpage2" type="RichTextLabel" parent="Window"]
+[node name="Webpage2" type="RichTextLabel" parent="Window" unique_id=899667991]
 layout_mode = 0
 offset_left = 352.0
 offset_top = 360.0
@@ -99,7 +98,7 @@ theme_override_font_sizes/normal_font_size = 60
 bbcode_enabled = true
 text = "[url=https://www.bilibili.com/opus/1054942863866986534/]基础规则&介绍[/url]"
 
-[node name="Webpage3" type="RichTextLabel" parent="Window"]
+[node name="Webpage3" type="RichTextLabel" parent="Window" unique_id=1980863267]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 472.0
@@ -110,18 +109,7 @@ theme_override_font_sizes/normal_font_size = 60
 bbcode_enabled = true
 text = "[url=https://www.bilibili.com/opus/1054934205179363336/]高级玩法[/url]"
 
-[node name="Webpage4" type="RichTextLabel" parent="Window"]
-layout_mode = 0
-offset_left = 352.0
-offset_top = 472.0
-offset_right = 608.0
-offset_bottom = 560.0
-theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 60
-bbcode_enabled = true
-text = "[url=https://www.bilibili.com/opus/1070554700572524568/]联机教程[/url]"
-
-[node name="SpecialThanks" type="RichTextLabel" parent="Window"]
+[node name="SpecialThanks" type="RichTextLabel" parent="Window" unique_id=118893925]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 584.0
@@ -131,36 +119,5 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 50
 text = "特别感谢：
 Bench233（一只小板凳）"
-
-[node name="Webpage5" type="RichTextLabel" parent="Window"]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 736.0
-offset_right = 400.0
-offset_bottom = 808.0
-theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 40
-bbcode_enabled = true
-text = "[url=https://www.ccw.site/student/616ad3088c4483116292b369/]一只小板凳的CCW[/url]"
-
-[node name="Webpage6" type="RichTextLabel" parent="Window"]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 816.0
-offset_right = 464.0
-offset_bottom = 888.0
-theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 40
-bbcode_enabled = true
-text = "[url=https://space.bilibili.com/629207340/]一只小板凳的Bilibili[/url]"
-
-[node name="Bench233Photo" type="TextureRect" parent="Window"]
-layout_mode = 0
-offset_left = 440.0
-offset_top = 736.0
-offset_right = 568.0
-offset_bottom = 864.0
-texture = ExtResource("4_r1o1n")
-expand_mode = 1
 
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
