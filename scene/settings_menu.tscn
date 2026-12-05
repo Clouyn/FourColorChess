@@ -76,5 +76,47 @@ texture_normal = ExtResource("4_8jiws")
 ignore_texture_size = true
 stretch_mode = 0
 
+[node name="Music" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 356.0
+offset_right = 200.0
+offset_bottom = 444.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 60
+text = "音乐"
+
+[node name="MusicOpen" type="TextureButton" parent="Window"]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 356.0
+offset_right = 320.0
+offset_bottom = 452.0
+texture_normal = ExtResource("4_8jiws")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Sfx" type="RichTextLabel" parent="Window"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 496.0
+offset_right = 200.0
+offset_bottom = 584.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 60
+text = "音效"
+
+[node name="SfxOpen" type="TextureButton" parent="Window"]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 496.0
+offset_right = 320.0
+offset_bottom = 592.0
+texture_normal = ExtResource("4_8jiws")
+ignore_texture_size = true
+stretch_mode = 0
+
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
 [connection signal="button_up" from="Window/FullScreenOpen" to="." method="_on_full_screen_open"]
+[connection signal="button_up" from="Window/MusicOpen" to="." method="_on_music_open"]
+[connection signal="button_up" from="Window/SfxOpen" to="." method="_on_sfx_open"]

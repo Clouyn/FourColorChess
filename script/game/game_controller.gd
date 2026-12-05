@@ -84,7 +84,7 @@ func start_endgame(data: Dictionary) -> void:
 			_endgame_failed()
 			return
 
-	var use_ai := bool(Global.is_ai_open)
+	use_ai = bool(Global.is_ai_open)
 	var level := clampi(int(Global.ai_level), 1, Global.DIFFICULTY.size())
 	var label := "残局：%s" % str(data.get("title", "残局"))
 	if use_ai:

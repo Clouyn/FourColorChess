@@ -16,6 +16,7 @@ const TutorialController = preload("res://script/game/tutorial_controller.gd")
 @onready var online_panel = $UI/OnlinePanel
 @onready var tutorial_panel = $UI/TutorialPanel
 @onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
+@onready var audio: Node = get_node_or_null("/root/Audio")
 
 var hud
 var runner
@@ -53,11 +54,13 @@ func _ready() -> void:
 
 	hud.setup($UI)
 	game.setup(view, hud, runner, dialogs)
+	game.action_applied.connect(_on_action_audio)
 	replay.setup(view, replay_panel, hud, dialogs, game)
 	tutorial.setup(view, hud, game, tutorial_panel)
 
 	if net_game.is_online:
 		online_panel.show()
+		net_game.state_received.connect(_on_net_state_audio)
 
 	hud.back_pressed.connect(_on_back)
 	hud.save_pressed.connect(game.save_record)
@@ -85,6 +88,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if replay.active:
 		return
 	game.handle_input(event)
+
+
+func _on_action_audio(action: Dictionary, _result: Dictionary) -> void:
+	_play_action_sfx(action)
+
+
+func _on_net_state_audio(state: Dictionary) -> void:
+	var action = state.get("action", {})
+	if action is Dictionary and not action.is_empty():
+		_play_action_sfx(action)
+
+
+func _play_action_sfx(action: Dictionary) -> void:
+	if audio == null:
+		return
+	match str(action.get("type", "move")):
+		"jump":
+			audio.play_sfx("jump")
+		"attack":
+			audio.play_sfx("attack")
+		_:
+			audio.play_sfx("move")
 
 
 func _on_back() -> void:

@@ -1,1 +1,150 @@
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="238.62861" height="238.62861" viewBox="0,0,238.62861,238.62861"><g transform="translate(-120.68569,-60.68569)"><g data-paper-data="{&quot;isPaintingLayer&quot;:true}" fill-rule="nonzero" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="" stroke-dashoffset="0" style="mix-blend-mode: normal"><path d="M120.68569,299.31431v-238.62861h238.62861v238.62861z" fill="#f9fadf" stroke="none" stroke-width="0"/><path d="M157.85347,247.55399c0,-34.5072 0,-121.26343 0,-138.37348c0,-5.74289 5.83478,-10.91886 12.14342,-10.91886c18.30984,0 108.80614,0 140.4144,0c6.83705,0 10.91886,5.83478 10.91886,12.14339c0,17.78552 0.81639,107.76412 0.81639,141.63895c0,6.0929 -4.09237,9.69436 -9.69436,9.69436c-29.92885,0 -126.24778,0 -144.08801,0c-5.5518,0 -10.51067,-5.39867 -10.51067,-14.18431z" fill="#f38e96" stroke="#dc708a" stroke-width="6.5"/></g></g></svg><!--rotationCenter:119.31430550366647:119.31430550366676-->
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.1"
+   width="69.310921"
+   height="69.310921"
+   viewBox="0 0 69.31092 69.310919"
+   id="svg73"
+   sodipodi:docname="四色棋ICON.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs73">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect76"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect75"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect74"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,11.716171,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <sodipodi:namedview
+     id="namedview73"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="4.2778253"
+     inkscape:cx="67.323928"
+     inkscape:cy="12.506355"
+     inkscape:window-width="2560"
+     inkscape:window-height="1494"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg73" />
+  <rect
+     style="mix-blend-mode:normal;fill:#fff6de;fill-opacity:1;stroke:none;stroke-width:0.453;stroke-dasharray:none;stroke-opacity:1"
+     id="rect76"
+     width="69.310921"
+     height="69.310921"
+     x="0"
+     y="0" />
+  <g
+     transform="matrix(0.44493451,0,0,0.44493451,-74.862413,-44.883721)"
+     id="g73">
+    <g
+       data-paper-data="{&quot;isPaintingLayer&quot;:true}"
+       fill-rule="nonzero"
+       stroke-linejoin="miter"
+       stroke-miterlimit="10"
+       stroke-dasharray="none"
+       stroke-dashoffset="0"
+       style="mix-blend-mode:normal"
+       id="g72">
+      <rect
+         style="mix-blend-mode:normal;fill:#ffe9ab;fill-opacity:1;stroke:#e7ba7c;stroke-width:2.8166;stroke-dasharray:none;stroke-opacity:1"
+         id="rect73-8"
+         width="57.138912"
+         height="57.734104"
+         x="251.39395"
+         y="163.97043"
+         sodipodi:type="rect"
+         ry="9.1952953"
+         inkscape:label="Yellow" />
+      <rect
+         style="mix-blend-mode:normal;fill:#b0ebfc;fill-opacity:1;stroke:#8bbbe1;stroke-width:2.81614;stroke-dasharray:none;stroke-opacity:1"
+         id="rect73-2"
+         width="57.138912"
+         height="57.734104"
+         x="182.84306"
+         y="138.01649"
+         sodipodi:type="rect"
+         ry="9.1952953"
+         inkscape:label="Blue" />
+      <rect
+         style="mix-blend-mode:normal;fill:#f38e96;fill-opacity:1;stroke:#dc708a;stroke-width:2.8166;stroke-dasharray:none;stroke-opacity:1"
+         id="rect73-9"
+         width="57.138912"
+         height="57.734104"
+         x="228.08282"
+         y="115.63796"
+         sodipodi:type="rect"
+         ry="9.1952953"
+         inkscape:label="Red" />
+      <rect
+         style="mix-blend-mode:normal;fill:#b8f99d;fill-opacity:1;stroke:#89d673;stroke-width:2.8166;stroke-dasharray:none;stroke-opacity:1"
+         id="rect73"
+         width="57.138912"
+         height="57.734104"
+         x="203.291"
+         y="184.16003"
+         sodipodi:type="rect"
+         ry="9.1952953"
+         inkscape:label="Green" />
+    </g>
+  </g>
+</svg>
+<!--rotationCenter:107.20883:135.6817318074689-->
+

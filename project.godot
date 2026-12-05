@@ -26,6 +26,7 @@ config/icon="uid://ciuxvpfl6v7n0"
 
 Global="*res://script/global.gd"
 NetGame="*res://script/net/net_game.gd"
+Audio="*res://script/audio/audio_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
