@@ -10,6 +10,7 @@ const RecordDialogs = preload("res://script/game/record_dialogs.gd")
 const ReplayController = preload("res://script/game/replay_controller.gd")
 const GameController = preload("res://script/game/game_controller.gd")
 const TutorialController = preload("res://script/game/tutorial_controller.gd")
+const Quality = preload("res://script/core/quality.gd")
 
 @onready var view = $BoardView
 @onready var replay_panel = $UI/ReplayPanel
@@ -28,6 +29,10 @@ var _leave_requested: bool = false
 
 
 func _ready() -> void:
+	Quality.apply(Global.quality, self)
+	replay_panel.hide()
+	online_panel.hide()
+
 	hud = GameHud.new()
 	hud.name = "GameHud"
 	add_child(hud)

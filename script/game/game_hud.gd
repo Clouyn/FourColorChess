@@ -7,13 +7,13 @@ signal save_pressed
 
 var status: Label
 var hint: Label
-var save_button: Button
+var save_button: TextureButton
 
 
 func setup(ui: CanvasLayer) -> void:
 	status = ui.get_node("Status") as Label
 	hint = ui.get_node("Hint") as Label
-	save_button = ui.get_node("SaveRecord") as Button
+	save_button = ui.get_node("SaveRecord") as TextureButton
 	var back := ui.get_node("Back") as TextureButton
 	back.pressed.connect(func(): back_pressed.emit())
 	save_button.pressed.connect(func(): save_pressed.emit())

@@ -22,8 +22,24 @@ var _sfx_enabled: bool = true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_saved_settings()
 	_setup_bgm()
 	_setup_sfx()
+
+
+func _apply_saved_settings() -> void:
+	var global := get_node_or_null("/root/Global")
+	if global != null:
+		_music_enabled = bool(global.music_enabled)
+		_sfx_enabled = bool(global.sfx_enabled)
+
+
+func _persist_flags() -> void:
+	var global := get_node_or_null("/root/Global")
+	if global != null:
+		global.music_enabled = _music_enabled
+		global.sfx_enabled = _sfx_enabled
+		global.save_settings()
 
 
 func _setup_bgm() -> void:
@@ -55,6 +71,7 @@ func _setup_sfx() -> void:
 
 func set_music_enabled(enabled: bool) -> void:
 	_music_enabled = enabled
+	_persist_flags()
 	if _bgm == null:
 		return
 	if enabled:
@@ -71,6 +88,7 @@ func is_music_enabled() -> bool:
 
 func set_sfx_enabled(enabled: bool) -> void:
 	_sfx_enabled = enabled
+	_persist_flags()
 	if not enabled:
 		for player in _sfx_players:
 			player.stop()

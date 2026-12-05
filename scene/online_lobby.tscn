@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cy0nws2cv7u4w" path="res://script/ui/online_lobby.gd" id="1_lobby"]
 [ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://dr8y4352003uf" path="res://assets/button/back.png" id="3_bggg3"]
 [ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="3_press"]
-[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="4_back"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_list"]
 content_margin_left = 10.0
@@ -65,7 +65,7 @@ offset_left = 40.0
 offset_top = 40.0
 offset_right = 252.0
 offset_bottom = 128.0
-texture_normal = ExtResource("4_back")
+texture_normal = ExtResource("3_bggg3")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -132,7 +132,10 @@ offset_top = 352.0
 offset_right = 700.0
 offset_bottom = 412.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+theme_override_constants/caret_width = 3
 theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("2_panel")
 text = "玩家"
 
 [node name="IPLabel" type="Label" parent="Window" unique_id=2046707725]
@@ -152,7 +155,10 @@ offset_top = 432.0
 offset_right = 700.0
 offset_bottom = 492.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+theme_override_constants/caret_width = 3
 theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("2_panel")
 text = "127.0.0.1"
 
 [node name="PortLabel" type="Label" parent="Window" unique_id=704209311]
@@ -172,7 +178,10 @@ offset_top = 432.0
 offset_right = 1100.0
 offset_bottom = 492.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+theme_override_constants/caret_width = 3
 theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("2_panel")
 text = "8080"
 
 [node name="CreateServer" type="Button" parent="Window" unique_id=1542626716]

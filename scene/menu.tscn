@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://be1bvp7k28jfe"]
 
 [ext_resource type="Script" uid="uid://bwkriaw2lbmtl" path="res://script/ui/menu.gd" id="1_vi6sp"]
-[ext_resource type="Texture2D" uid="uid://dcgqi4qoif22j" path="res://assets/按键-开始对局.png" id="2_8hxod"]
-[ext_resource type="Texture2D" uid="uid://ct4yjgmq026gb" path="res://assets/四色棋LOGO.png" id="2_vi6sp"]
-[ext_resource type="Texture2D" uid="uid://b266mtxut7bd0" path="res://assets/按键-设置.png" id="3_bo06a"]
-[ext_resource type="Texture2D" uid="uid://c0awqnbly1rae" path="res://assets/按键-游戏指南&关于.png" id="4_15se8"]
-[ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="5_xs5te"]
+[ext_resource type="Texture2D" uid="uid://furejdg38gca" path="res://assets/fcc_logo.png" id="2_vi6sp"]
+[ext_resource type="Texture2D" uid="uid://0fq6oe70c1fi" path="res://assets/button/start.png" id="3_1qlln"]
+[ext_resource type="Texture2D" uid="uid://b36lhkshy0n0g" path="res://assets/button/settings.png" id="4_wd6lm"]
+[ext_resource type="Texture2D" uid="uid://b1cveu1r1urk" path="res://assets/button/game_guide_about.png" id="5_nuiae"]
+[ext_resource type="Texture2D" uid="uid://drg6csruqev1u" path="res://assets/button/false.png" id="6_pb5j1"]
 
 [node name="Menu" type="Control" unique_id=1276798996]
 layout_mode = 3
@@ -52,7 +52,7 @@ offset_top = -92.0
 offset_right = 571.0
 offset_bottom = 36.0
 grow_vertical = 2
-texture_normal = ExtResource("2_8hxod")
+texture_normal = ExtResource("3_1qlln")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -66,7 +66,7 @@ offset_top = 68.0
 offset_right = 571.0
 offset_bottom = 196.0
 grow_vertical = 2
-texture_normal = ExtResource("3_bo06a")
+texture_normal = ExtResource("4_wd6lm")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -80,7 +80,7 @@ offset_top = 220.0
 offset_right = 571.0
 offset_bottom = 348.0
 grow_vertical = 2
-texture_normal = ExtResource("4_15se8")
+texture_normal = ExtResource("5_nuiae")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -94,7 +94,7 @@ offset_top = -160.0
 offset_right = 224.0
 offset_bottom = -80.0
 grow_vertical = 0
-texture_normal = ExtResource("5_xs5te")
+texture_normal = ExtResource("6_pb5j1")
 ignore_texture_size = true
 stretch_mode = 0
 

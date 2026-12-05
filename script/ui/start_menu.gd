@@ -10,26 +10,27 @@ const Record = preload("res://script/core/record.gd")
 @onready var four_mode: Button = $Window/FourPersonMode
 @onready var ai_open: TextureButton = $Window/AIOpen
 @onready var difficulty: Button = $Window/Difficulty
-@onready var endgame_panel: Control = $EndgamePanel
 
 var _import_dialog: FileDialog = null
 var _dialog: AcceptDialog = null
 
 
 func _ready() -> void:
-	Global.game_mode = "pair"
-	Global.is_ai_open = false
-	Global.ai_level = 2
+	var has_endgame := not Global.endgame_start.is_empty()
+	if not has_endgame:
+		Global.game_mode = "pair"
+		Global.is_ai_open = false
+		Global.ai_level = 2
 	Global.replay_record = {}
-	Global.endgame_start = {}
 	Global.tutorial_mode = false
 	mode_title.text = "游戏模式：双人模式"
-	ai_open.texture_normal = load("res://assets/按键-false.png")
+	ai_open.texture_normal = load("res://assets/button/" + str(Global.is_ai_open) + ".png")
 	_update_difficulty_text()
 	_set_mode_buttons_disabled(false)
 	if has_node("Window/OnlineGame"):
 		$Window/OnlineGame.pressed.connect(_on_online_game)
-	endgame_panel.endgame_selected.connect(_on_endgame_selected)
+	if has_endgame:
+		_apply_selected_endgame()
 
 	var viewport_size := get_viewport_rect().size
 	initial()
@@ -37,7 +38,24 @@ func _ready() -> void:
 	nodes_ready_animation(Vector2(0, viewport_size.y / 2), 0.8, 0.02, $Window)
 
 
+func _apply_selected_endgame() -> void:
+	var data: Dictionary = Global.endgame_start
+	var mode := str(data.get("mode", "pair"))
+	var title := str(data.get("title", "残局"))
+	Global.game_mode = mode
+	mode_title.text = "残局：%s（%s）" % [
+		title, "四人模式" if mode == "four" else "双人模式"]
+	_set_mode_buttons_disabled(true)
+	$Window/StartGame.text = "开始残局"
+
+
+func _set_mode_buttons_disabled(value: bool) -> void:
+	pair_mode.disabled = value
+	four_mode.disabled = value
+
+
 func _on_back() -> void:
+	Global.endgame_start = {}
 	get_tree().change_scene_to_file("res://scene/menu.tscn")
 
 
@@ -57,7 +75,7 @@ func _on_four_person_mode() -> void:
 
 func _on_ai_open() -> void:
 	Global.is_ai_open = not Global.is_ai_open
-	ai_open.texture_normal = load("res://assets/按键-" + str(Global.is_ai_open) + ".png")
+	ai_open.texture_normal = load("res://assets/button/" + str(Global.is_ai_open) + ".png")
 
 
 func _on_difficulty() -> void:
@@ -80,24 +98,10 @@ func _on_start_game() -> void:
 
 
 func _on_endgame_mode() -> void:
-	endgame_panel.open()
-
-
-## 残局面板只负责选择：回到菜单后，玩家继续用上方的 AI 开关和难度。
-func _on_endgame_selected(data: Dictionary) -> void:
+	Global.endgame_start = {}
 	Global.replay_record = {}
-	Global.endgame_start = data
 	Global.tutorial_mode = false
-	Global.game_mode = str(data.get("mode", "pair"))
-
-	var mode_text := "四人模式" if Global.game_mode == "four" else "双人模式"
-	mode_title.text = "游戏模式：%s" % mode_text
-	_set_mode_buttons_disabled(true)
-
-
-func _set_mode_buttons_disabled(value: bool) -> void:
-	pair_mode.disabled = value
-	four_mode.disabled = value
+	get_tree().change_scene_to_file("res://scene/endgame_menu.tscn")
 
 
 func _on_tutorial_mode() -> void:
@@ -117,7 +121,6 @@ func _on_online_game() -> void:
 
 
 func _on_import_record() -> void:
-	Global.endgame_start = {}
 	Global.tutorial_mode = false
 	if _import_dialog == null:
 		_import_dialog = FileDialog.new()

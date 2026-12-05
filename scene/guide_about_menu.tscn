@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://2h32ojxxpodg" path="res://script/ui/guide_about_menu.gd" id="1_script"]
 [ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_panel"]
-[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_back"]
-[ext_resource type="Texture2D" uid="uid://detv51nbkxawq" path="res://assets/云了.png" id="4_cloud"]
+[ext_resource type="Texture2D" uid="uid://dr8y4352003uf" path="res://assets/button/back.png" id="3_r1o1n"]
+[ext_resource type="Texture2D" uid="uid://cfw7c043tvpmk" path="res://assets/云了.png" id="4_cloud"]
 
 [node name="GuideAboutMenu" type="Control" unique_id=8289502]
 layout_mode = 3
@@ -52,7 +52,7 @@ offset_left = 40.0
 offset_top = 40.0
 offset_right = 252.0
 offset_bottom = 128.0
-texture_normal = ExtResource("3_back")
+texture_normal = ExtResource("3_r1o1n")
 ignore_texture_size = true
 stretch_mode = 0
 

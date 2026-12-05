@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct4yjgmq026gb"
-path="res://.godot/imported/四色棋LOGO.png-534824c6fbea6377f7b0d4c450dee4bf.ctex"
+uid="uid://dwuhqtrwitxo5"
+path="res://.godot/imported/button_apply_for_draw.png-f21543892aebea4f15492264c88f3788.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/四色棋LOGO.png"
-dest_files=["res://.godot/imported/四色棋LOGO.png-534824c6fbea6377f7b0d4c450dee4bf.ctex"]
+source_file="res://assets/button/button_apply_for_draw.png"
+dest_files=["res://.godot/imported/button_apply_for_draw.png-f21543892aebea4f15492264c88f3788.ctex"]
 
 [params]
 

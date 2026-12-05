@@ -3,14 +3,14 @@ extends RefCounted
 ## 残局库：扫描官方 / 社区 .4cc 棋谱，并把“最后一手之后的局面”还原成可继续对局的状态。
 ##
 ## 官方残局：res://endgame/official/
-## 社区残局：res://endgame/community/ 与 user://endgame/community/
+## 社区残局：只从 user://endgame/community/ 读取；玩家通过文件选择器导入，不再扫描项目目录。
 ## 残局文件本身仍是普通棋谱；约定它的 result 为 ongoing，最后局面就是残局起始局面。
 
 const Record = preload("res://script/core/record.gd")
 const Rules = preload("res://script/core/rules.gd")
 
 const OFFICIAL_DIR := "res://endgame/official"
-const COMMUNITY_DIRS := ["res://endgame/community", "user://endgame/community"]
+const COMMUNITY_DIR := "user://endgame/community"
 
 
 ## 扫描全部残局。返回 { official: Array, community: Array }。
@@ -23,14 +23,11 @@ static func scan() -> Dictionary:
 
 
 static func _ensure_community_dir() -> void:
-	# 让玩家/作者有一个明确的用户目录可放社区残局。
-	DirAccess.make_dir_recursive_absolute("user://endgame/community")
+	DirAccess.make_dir_recursive_absolute(COMMUNITY_DIR)
 
 
 static func _scan_community() -> Array:
-	var entries: Array = []
-	for dir_path in COMMUNITY_DIRS:
-		entries.append_array(_scan_dir(dir_path, "community"))
+	var entries: Array = _scan_dir(COMMUNITY_DIR, "community")
 	_sort_entries(entries)
 	return entries
 
@@ -80,6 +77,62 @@ static func describe(path: String, source: String) -> Dictionary:
 	}
 
 
+## 导入社区残局：先校验能作为残局使用，再复制到 user://，返回新路径。
+static func import_file(source_path: String) -> Dictionary:
+	if not source_path.to_lower().ends_with(".4cc"):
+		return {"ok": false, "error": "只能导入 .4cc 棋谱文件"}
+	var entry := describe(source_path, "community")
+	if not bool(entry.get("ok", false)):
+		return {"ok": false, "error": "无法读取棋谱：%s" % str(entry.get("error", ""))}
+	var checked := build_state(entry)
+	if not bool(checked.get("ok", false)):
+		return {"ok": false, "error": "残局不可用：%s" % str(checked.get("error", ""))}
+
+	var source := FileAccess.open(source_path, FileAccess.READ)
+	if source == null:
+		return {"ok": false, "error": "无法打开源文件"}
+	var data := source.get_buffer(source.get_length())
+	source.close()
+	if data.is_empty():
+		return {"ok": false, "error": "源文件为空"}
+
+	_ensure_community_dir()
+	var base_name := source_path.get_file().get_basename().strip_edges()
+	if base_name.is_empty():
+		base_name = "endgame"
+	var dest := COMMUNITY_DIR.path_join(base_name + ".4cc")
+	var suffix := 2
+	while FileAccess.file_exists(dest):
+		dest = COMMUNITY_DIR.path_join("%s_%d.4cc" % [base_name, suffix])
+		suffix += 1
+
+	var target := FileAccess.open(dest, FileAccess.WRITE)
+	if target == null:
+		return {"ok": false, "error": "无法写入用户目录"}
+	target.store_buffer(data)
+	target.close()
+	return {
+		"ok": true,
+		"error": "",
+		"path": dest,
+		"title": str(entry.get("title", "")),
+	}
+
+
+## 删除导入到 user:// 的社区残局；官方残局和项目内文件不允许删除。
+static func delete_entry(entry: Dictionary) -> Dictionary:
+	var path := str(entry.get("path", ""))
+	if not path.begins_with(COMMUNITY_DIR + "/"):
+		return {"ok": false, "error": "只能删除导入到用户目录的社区残局"}
+	var dir := DirAccess.open(COMMUNITY_DIR)
+	if dir == null:
+		return {"ok": false, "error": "无法打开社区残局目录"}
+	var err := dir.remove(path.get_file())
+	if err != OK:
+		return {"ok": false, "error": "删除失败（错误码 %d）" % err}
+	return {"ok": true, "error": ""}
+
+
 ## 把棋谱从初始局面重放到最后，得到残局起始状态。
 ## 返回 { ok, error, state, mode }；state 的历史里包含残局之前的走法，保存时也会一并写入。
 static func build_state(entry: Dictionary) -> Dictionary:
@@ -126,7 +179,7 @@ static func entry_info(entry: Dictionary) -> String:
 	lines.append("[b]%s[/b]" % title)
 	lines.append("模式：%s（由残局决定）" % mode_text)
 	lines.append("手数：%d" % moves.size())
-	lines.append("选择后回到开始菜单，可设置 AI 与难度。")
+	lines.append("选择后回到开始菜单，设置 AI 与难度后开始。")
 
 	var desc := str(entry.get("desc", "")).strip_edges().replace("[", "[lb]")
 	if not desc.is_empty():
@@ -141,10 +194,10 @@ static func entry_info(entry: Dictionary) -> String:
 
 
 static func user_community_path() -> String:
-	return ProjectSettings.globalize_path("user://endgame/community")
+	return ProjectSettings.globalize_path(COMMUNITY_DIR)
 
 
 static func empty_text(source: String) -> String:
 	if source == "community":
-		return "还没有社区残局。\n\n把 .4cc 棋谱放进：\nres://endgame/community/\n或用户目录：\n%s\n\n然后点“刷新列表”。" % user_community_path()
-	return "还没有官方残局。\n\n把 .4cc 棋谱放进 res://endgame/official/，然后点“刷新列表”。"
+		return "还没有社区残局。\n\n点“导入残局”选择 .4cc 棋谱文件；\n导入后会保存在游戏的用户目录：\nuser://endgame/community/\n\n导入前会校验残局是否可用。"
+	return "还没有官方残局。\n\n官方残局随项目提供，放在 res://endgame/official/。"

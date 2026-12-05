@@ -2,8 +2,8 @@
 
 [resource]
 bg_color = Color(0.976471, 0.980392, 0.878431, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
+border_width_left = 7
+border_width_top = 7
+border_width_right = 7
+border_width_bottom = 7
 border_color = Color(0.662745, 0.556863, 0.270588, 1)

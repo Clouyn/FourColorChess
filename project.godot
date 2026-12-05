@@ -20,14 +20,14 @@ config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.976471, 0.980392, 0.870588, 1)
 boot_splash/show_image=false
 boot_splash/stretch_mode=0
-config/icon="uid://ciuxvpfl6v7n0"
+config/icon="res://assets/icon.svg"
 
 [autoload]
 
 Global="*res://script/global.gd"
 NetGame="*res://script/net/net_game.gd"
-Audio="*res://script/audio/audio_manager.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+Audio="*res://script/audio/audio_manager.gd"
 
 [display]
 
@@ -47,11 +47,12 @@ enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
 [gui]
 
-theme/custom_font="uid://32tnhbttpgb"
+theme/custom_font="res://assets/font/ui_font.tres"
 
 [rendering]
 
 renderer/rendering_method="mobile"
+renderer/rendering_method.web="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/screen_space_aa=1
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/screen_space_aa=0

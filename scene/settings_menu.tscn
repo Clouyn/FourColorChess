@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" uid="uid://3h7ryqx43mwe" path="res://script/ui/settings_menu.gd" id="1_31521"]
 [ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_3a7w7"]
-[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_hf3sh"]
-[ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="4_8jiws"]
+[ext_resource type="Texture2D" uid="uid://dr8y4352003uf" path="res://assets/button/back.png" id="3_31521"]
+[ext_resource type="Texture2D" uid="uid://drg6csruqev1u" path="res://assets/button/false.png" id="4_31521"]
+[ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="5_press"]
 
 [node name="SettingsMenu" type="Control" unique_id=592399070]
 layout_mode = 3
@@ -40,8 +41,8 @@ theme_override_styles/panel = ExtResource("2_3a7w7")
 layout_mode = 0
 offset_left = 288.0
 offset_top = 32.0
-offset_right = 456.0
-offset_bottom = 136.0
+offset_right = 488.0
+offset_bottom = 152.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 75
 text = "设置"
@@ -52,7 +53,7 @@ offset_left = 40.0
 offset_top = 40.0
 offset_right = 252.0
 offset_bottom = 128.0
-texture_normal = ExtResource("3_hf3sh")
+texture_normal = ExtResource("3_31521")
 ignore_texture_size = true
 stretch_mode = 0
 
@@ -72,11 +73,11 @@ offset_left = 224.0
 offset_top = 216.0
 offset_right = 320.0
 offset_bottom = 312.0
-texture_normal = ExtResource("4_8jiws")
+texture_normal = ExtResource("4_31521")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Music" type="RichTextLabel" parent="Window"]
+[node name="Music" type="RichTextLabel" parent="Window" unique_id=1266865901]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 356.0
@@ -86,17 +87,17 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 60
 text = "音乐"
 
-[node name="MusicOpen" type="TextureButton" parent="Window"]
+[node name="MusicOpen" type="TextureButton" parent="Window" unique_id=27385223]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 356.0
 offset_right = 320.0
 offset_bottom = 452.0
-texture_normal = ExtResource("4_8jiws")
+texture_normal = ExtResource("4_31521")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Sfx" type="RichTextLabel" parent="Window"]
+[node name="Sfx" type="RichTextLabel" parent="Window" unique_id=952655614]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 496.0
@@ -106,17 +107,46 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 60
 text = "音效"
 
-[node name="SfxOpen" type="TextureButton" parent="Window"]
+[node name="SfxOpen" type="TextureButton" parent="Window" unique_id=676721828]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 496.0
 offset_right = 320.0
 offset_bottom = 592.0
-texture_normal = ExtResource("4_8jiws")
+texture_normal = ExtResource("4_31521")
 ignore_texture_size = true
 stretch_mode = 0
+
+[node name="QualityLabel" type="RichTextLabel" parent="Window" unique_id=2085847238]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 636.0
+offset_right = 200.0
+offset_bottom = 724.0
+theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
+theme_override_font_sizes/normal_font_size = 60
+text = "画质"
+
+[node name="Quality" type="Button" parent="Window" unique_id=563861134]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 628.0
+offset_right = 600.0
+offset_bottom = 724.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = ExtResource("2_3a7w7")
+theme_override_styles/pressed = ExtResource("5_press")
+theme_override_styles/hover = ExtResource("5_press")
+theme_override_styles/focus = ExtResource("5_press")
+text = "画质：中"
 
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
 [connection signal="button_up" from="Window/FullScreenOpen" to="." method="_on_full_screen_open"]
 [connection signal="button_up" from="Window/MusicOpen" to="." method="_on_music_open"]
 [connection signal="button_up" from="Window/SfxOpen" to="." method="_on_sfx_open"]
+[connection signal="button_up" from="Window/Quality" to="." method="_on_quality"]
