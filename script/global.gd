@@ -16,6 +16,13 @@ var ai_level: int = 2
 ## 从开始菜单导入、等待 3D 场景读取的棋谱；空字典表示正常开局。
 var replay_record: Dictionary = {}
 
+## 从开始菜单选择的残局：{ state, mode, meta, moves, title, path }。
+## state 已经重放到残局最后局面，board3d 直接用它开始本地对局。
+var endgame_start: Dictionary = {}
+
+## 是否从开始菜单进入新手教程；board3d 读取后立即清空。
+var tutorial_mode: bool = false
+
 ## 是否已设置过窗口尺寸。
 var is_window_set: bool = false
 

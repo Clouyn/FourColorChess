@@ -1,7 +1,7 @@
 extends Node3D
 
-## 3D 对局组合根。BoardView、ReplayPanel、OnlinePanel 是场景节点；
-## GameHud、AiTurnRunner、RecordDialogs、ReplayController、GameController
+## 3D 对局组合根。BoardView、ReplayPanel、OnlinePanel、TutorialPanel 是场景节点；
+## GameHud、AiTurnRunner、RecordDialogs、ReplayController、GameController、TutorialController
 ## 属于纯逻辑/控制节点，直接在代码里部署。
 
 const GameHud = preload("res://script/game/game_hud.gd")
@@ -9,10 +9,12 @@ const AiTurnRunner = preload("res://script/game/ai_turn_runner.gd")
 const RecordDialogs = preload("res://script/game/record_dialogs.gd")
 const ReplayController = preload("res://script/game/replay_controller.gd")
 const GameController = preload("res://script/game/game_controller.gd")
+const TutorialController = preload("res://script/game/tutorial_controller.gd")
 
 @onready var view = $BoardView
 @onready var replay_panel = $UI/ReplayPanel
 @onready var online_panel = $UI/OnlinePanel
+@onready var tutorial_panel = $UI/TutorialPanel
 @onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 var hud
@@ -20,6 +22,7 @@ var runner
 var dialogs
 var game
 var replay
+var tutorial
 var _leave_requested: bool = false
 
 
@@ -44,9 +47,14 @@ func _ready() -> void:
 	replay.name = "ReplayController"
 	add_child(replay)
 
+	tutorial = TutorialController.new()
+	tutorial.name = "TutorialController"
+	add_child(tutorial)
+
 	hud.setup($UI)
 	game.setup(view, hud, runner, dialogs)
 	replay.setup(view, replay_panel, hud, dialogs, game)
+	tutorial.setup(view, hud, game, tutorial_panel)
 
 	if net_game.is_online:
 		online_panel.show()
@@ -54,10 +62,21 @@ func _ready() -> void:
 	hud.back_pressed.connect(_on_back)
 	hud.save_pressed.connect(game.save_record)
 
-	if not Global.replay_record.is_empty():
+	if Global.tutorial_mode:
+		Global.tutorial_mode = false
+		Global.replay_record = {}
+		Global.endgame_start = {}
+		tutorial.start()
+	elif not Global.replay_record.is_empty():
+		Global.endgame_start = {}
 		var record = Global.replay_record
 		Global.replay_record = {}
 		replay.start(record)
+	elif not Global.endgame_start.is_empty():
+		Global.replay_record = {}
+		var endgame = Global.endgame_start
+		Global.endgame_start = {}
+		game.start_endgame(endgame)
 	else:
 		game.start_normal()
 

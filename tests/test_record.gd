@@ -116,3 +116,16 @@ func test_result_labels() -> void:
 	rules.board[2] = "R"
 	rules.board[3] = "B"
 	assert_eq(Record.result_label(rules), "RG")
+
+
+func test_version_and_header() -> void:
+	var rules = Rules.new("pair")
+	var text: String = Record.serialize(rules)
+	assert_contains(text, "version: 2")
+	assert_false("坐标 1~7" in text, "新版棋谱不再写入坐标说明")
+	assert_false("每手格式" in text, "新版棋谱不再写入每手格式说明")
+
+	# 旧的 version 1 棋谱仍可导入。
+	var old: Dictionary = Record.parse("version: 1\nmode: pair\n1. 21RM22\n")
+	assert_true(old["ok"], str(old.get("error", "")))
+	assert_eq(old["moves"].size(), 1)

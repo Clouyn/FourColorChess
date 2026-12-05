@@ -289,6 +289,8 @@ func _begin_game() -> void:
 	Global.game_mode = mode
 	Global.is_ai_open = false
 	Global.replay_record = {}
+	Global.endgame_start = {}
+	Global.tutorial_mode = false
 	get_tree().change_scene_to_file("res://scene/board3d.tscn")
 
 

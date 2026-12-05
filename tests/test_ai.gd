@@ -71,6 +71,24 @@ func test_does_not_mutate_state() -> void:
 	assert_eq(rules.current_player, 0, "搜索不应修改当前玩家")
 
 
+## 置换表键必须能区分「同一枚棋子放在不同空位」的两个局面。
+## 旧实现直接 join 棋盘，空位不占字符，这两个局面会共用一个键。
+func test_tt_key_distinguishes_positions() -> void:
+	var a = Rules.new("pair")
+	var b = Rules.new("pair")
+	for i in range(a.board.size()):
+		a.board[i] = ""
+		b.board[i] = ""
+	a.board[Rules.index_of(0, 3)] = "R"
+	b.board[Rules.index_of(1, 3)] = "R"
+	a.current_player = 0
+	b.current_player = 0
+
+	var ai = AI.new()
+	assert_ne(ai._key(a), ai._key(b), "不同局面必须得到不同键")
+	assert_eq(ai._key(a), ai._key(a), "同一局面必须得到相同键")
+
+
 func test_respects_time_budget() -> void:
 	var rules = Rules.new("pair")
 	var ai = AI.new()

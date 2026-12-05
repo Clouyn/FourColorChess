@@ -1,15 +1,19 @@
 extends Node
 
-## 正常对局：选子、走/跳/攻、回合、AI 接管、状态与保存入口。
+## 对局控制：选子、走/跳/攻、回合、AI 接管、残局启动、状态与保存入口。
 ## 不负责 3D 场景搭建、复盘或对话框实现。
 
 const Rules = preload("res://script/core/rules.gd")
+const Record = preload("res://script/core/record.gd")
 const AiEngine = preload("res://script/core/ai_engine.gd")
 
 ## 触摸/鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
 const TAP_MAX_DISTANCE := 20.0
 ## 人机模式：同一局面（棋盘 + 当前玩家）出现 5 次即自动平局。
 const REPETITION_DRAW_LIMIT := 5
+
+## 成功执行一手棋后发出，供新手教程等观察者判断着法类型。
+signal action_applied(action: Dictionary, result: Dictionary)
 
 var rules
 var mode_label: String = ""
@@ -60,8 +64,42 @@ func start_normal() -> void:
 	_enter_game()
 
 
-## 从复盘局面继续（棋盘、历史由传入的 rules 携带）。
-func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int) -> void:
+## 从残局数据开始对局：重放（如需要）、校验局面、读取菜单 AI 设置并进入。
+## 残局数据由残局面板提供；失败时统一提示并回到正常开局。
+func start_endgame(data: Dictionary) -> void:
+	var mode := "four" if str(data.get("mode", "pair")) == "four" else "pair"
+	var state = data.get("state", null)
+	if state == null:
+		state = Rules.new(mode)
+		for move in data.get("moves", []):
+			var result: Dictionary = Record.apply_move(state, move)
+			if not bool(result.get("ok", false)):
+				_endgame_failed()
+				return
+	if bool(state.check_result().get("over", false)):
+		_endgame_failed()
+		return
+	for p in state.active_players():
+		if not state.has_legal_action(p):
+			_endgame_failed()
+			return
+
+	var use_ai := bool(Global.is_ai_open)
+	var level := clampi(int(Global.ai_level), 1, Global.DIFFICULTY.size())
+	var label := "残局：%s" % str(data.get("title", "残局"))
+	if use_ai:
+		label += "·人机%s" % str(Global.DIFFICULTY[level]["name"])
+	start_from_state(state, mode, use_ai, level, label)
+
+
+func _endgame_failed() -> void:
+	_dialogs.show_message("残局不可用，无法开始。")
+	start_normal()
+
+
+## 从复盘 / 残局局面继续（棋盘、历史由传入的 rules 携带）。
+func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int,
+		label_hint: String = "") -> void:
 	net_online = false
 	rules = state
 	use_ai = use_ai_flag
@@ -73,7 +111,7 @@ func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int
 			level = Global.ai_level
 		ai_level = clampi(level, 1, Global.DIFFICULTY.size())
 		Global.ai_level = ai_level
-	mode_label = _make_mode_label(mode, use_ai, ai_level)
+	mode_label = label_hint if not label_hint.is_empty() else _make_mode_label(mode, use_ai, ai_level)
 	_enter_game()
 
 
@@ -214,6 +252,7 @@ func _apply_action(action: Dictionary) -> bool:
 	_reset_selection()
 	rules.end_turn()
 	_track_repetition()
+	action_applied.emit(action, result)
 	if net_online and net_game.is_server:
 		net_game.broadcast_state(rules, action)
 	return true

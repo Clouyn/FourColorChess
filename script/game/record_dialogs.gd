@@ -15,14 +15,14 @@ func request_save(rules) -> void:
 		_save_dialog = FileDialog.new()
 		_save_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 		_save_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_save_dialog.filters = PackedStringArray(["*.txt ; 文本棋谱", "*.md ; Markdown 棋谱"])
+		_save_dialog.filters = PackedStringArray(["*.4cc ; 四色棋谱"])
 		_save_dialog.title = "保存棋谱"
 		_save_dialog.use_native_dialog = true
 		_save_dialog.file_selected.connect(_on_save_selected)
 		add_child(_save_dialog)
 
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
-	_save_dialog.current_file = "FCCRecord_%s.txt" % stamp
+	_save_dialog.current_file = "FCCRecord_%s.4cc" % stamp
 	_save_dialog.popup_centered_ratio(0.7)
 
 
@@ -45,9 +45,11 @@ func _on_save_selected(path: String) -> void:
 
 func _ensure_extension(path: String) -> String:
 	var lower := path.to_lower()
-	if lower.ends_with(".txt") or lower.ends_with(".md"):
+	if lower.ends_with(".4cc"):
 		return path
-	return path + ".txt"
+	if lower.ends_with(".txt") or lower.ends_with(".md"):
+		return path.get_basename() + ".4cc"
+	return path + ".4cc"
 
 
 func show_message(text: String) -> void:

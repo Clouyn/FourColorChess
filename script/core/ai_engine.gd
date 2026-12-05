@@ -402,8 +402,20 @@ func _action_score(action: Dictionary, prev_best: Dictionary) -> float:
 
 
 ## 置换表的 key：棋盘内容 + 当前轮到谁。
+##
+## 注意：空位在 board 里是 ""，直接 join 的话不占字符，会把不同局面混成同一个键
+## （例如 R.... 和 .R... 都得到 "R"），置换表就会拿别的局面的分数当真。
+## 所以这里先把空位换成 "."，保证每个格子固定占一个字符。
 func _key(state) -> String:
-	return "".join(PackedStringArray(state.board)) + "|" + str(state.current_player)
+	var board: Array = state.board
+	var parts := PackedStringArray()
+	parts.resize(board.size() + 2)
+	for i in range(board.size()):
+		var v: String = board[i]
+		parts[i] = "." if v == "" else v
+	parts[board.size()] = "|"
+	parts[board.size() + 1] = str(state.current_player)
+	return "".join(parts)
 
 
 ## 每搜索若干节点检查一次时间，避免频繁读取计时器拖慢速度。

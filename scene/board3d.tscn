@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://bqb40jfahldsw" path="res://assets/3d/board.glb" id="4_board_glb"]
 [ext_resource type="Script" uid="uid://cdipqrib3c8gh" path="res://script/game/replay_panel.gd" id="5_panel"]
 [ext_resource type="Script" uid="uid://sxt5q1e7151c" path="res://script/game/online_panel.gd" id="6_online"]
+[ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="7_dmqq5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.76, 0.79, 0.84, 1)
@@ -39,6 +40,14 @@ roughness = 0.95
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 size = Vector2(6, 6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dmqq5"]
+bg_color = Color(1, 0.84313726, 0.4117647, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_replay_panel"]
 bg_color = Color(0.96, 0.94, 0.87, 1)
 border_width_left = 2
@@ -46,17 +55,9 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.55, 0.45, 0.3, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_replay_selected"]
 bg_color = Color(0.85, 0.76, 0.5, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_online"]
 content_margin_left = 14.0
@@ -69,10 +70,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.55, 0.45, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [node name="Board3D" type="Node3D" unique_id=1073028730]
 script = ExtResource("1_board")
@@ -135,10 +132,10 @@ script = ExtResource("3_camera")
 [node name="UI" type="CanvasLayer" parent="." unique_id=1606150314]
 
 [node name="Status" type="Label" parent="UI" unique_id=826686656]
-offset_left = 36.0
-offset_top = 24.0
-offset_right = 760.0
-offset_bottom = 76.0
+offset_left = 32.0
+offset_top = 144.0
+offset_right = 756.0
+offset_bottom = 196.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_colors/font_shadow_color = Color(1, 1, 1, 0.35)
 theme_override_constants/shadow_offset_x = 0
@@ -146,29 +143,34 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 36
 text = "四色棋"
 
-[node name="Hint" type="Label" parent="UI" unique_id=961995225]
-offset_left = 38.0
-offset_top = 80.0
-offset_right = 980.0
+[node name="Back" type="TextureButton" parent="UI" unique_id=1226043727]
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 244.0
 offset_bottom = 112.0
-theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
-theme_override_font_sizes/font_size = 19
-text = "轻点/左键：选择 / 落子    单指/右键拖动：旋转视角    双指/滚轮：缩放"
+texture_normal = ExtResource("7_dmqq5")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="Back" type="Button" parent="UI" unique_id=1504631939]
-offset_left = 38.0
-offset_top = 122.0
-offset_right = 178.0
-offset_bottom = 176.0
-theme_override_font_sizes/font_size = 20
-text = "返回菜单"
+[node name="Hint" type="Label" parent="UI" unique_id=128953125]
+offset_left = 32.0
+offset_top = 216.0
+offset_right = 520.0
+offset_bottom = 423.0
+theme_override_colors/font_color = Color(0.70980394, 0.6156863, 0.34117648, 1)
+theme_override_font_sizes/font_size = 40
 
 [node name="SaveRecord" type="Button" parent="UI" unique_id=378855319]
-offset_left = 190.0
-offset_top = 122.0
-offset_right = 370.0
-offset_bottom = 176.0
+offset_left = 288.0
+offset_top = 32.0
+offset_right = 480.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+theme_override_colors/font_hover_color = Color(0.45, 0.3792, 0.18450001, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_dmqq5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dmqq5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dmqq5")
 text = "保存棋谱"
 
 [node name="ReplayPanel" type="Control" parent="UI" unique_id=415824852]
@@ -184,10 +186,10 @@ script = ExtResource("5_panel")
 
 [node name="MoveInfo" type="Label" parent="UI/ReplayPanel" unique_id=1618881985]
 layout_mode = 0
-offset_left = 38.0
-offset_top = 184.0
-offset_right = 1478.0
-offset_bottom = 224.0
+offset_left = 32.0
+offset_top = 213.0
+offset_right = 1472.0
+offset_bottom = 253.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 24
 text = "第 0 手：初始局面"
@@ -216,9 +218,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
-theme_override_colors/font_selected_color = Color(0.12, 0.09, 0.05, 1)
+theme_override_colors/font_hovered_color = Color(0.41, 0.30299002, 0.17220001, 1)
+theme_override_colors/font_hovered_selected_color = Color(0.12156863, 0.09019608, 0.050980393, 1)
+theme_override_colors/font_selected_color = Color(0.12156863, 0.09019608, 0.050980393, 1)
 theme_override_font_sizes/font_size = 18
 theme_override_styles/panel = SubResource("StyleBoxFlat_replay_panel")
+theme_override_styles/hovered_selected = SubResource("StyleBoxFlat_replay_selected")
+theme_override_styles/hovered_selected_focus = SubResource("StyleBoxFlat_replay_selected")
 theme_override_styles/selected = SubResource("StyleBoxFlat_replay_selected")
 theme_override_styles/selected_focus = SubResource("StyleBoxFlat_replay_selected")
 
@@ -335,3 +341,45 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
 theme_override_font_sizes/font_size = 16
 text = "联机中"
+
+[node name="TutorialPanel" type="Control" parent="UI" unique_id=1106493821]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Step" type="Label" parent="UI/TutorialPanel" unique_id=518862868]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 438.0
+offset_right = 520.0
+offset_bottom = 486.0
+theme_override_colors/font_color = Color(0.45, 0.38, 0.26, 1)
+theme_override_font_sizes/font_size = 28
+text = "第 1 / 4 步"
+
+[node name="Action" type="Button" parent="UI/TutorialPanel" unique_id=2072440904]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -112.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
+theme_override_colors/font_hover_color = Color(0.45, 0.3792, 0.18450001, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_dmqq5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dmqq5")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dmqq5")
+text = "开始实战"

@@ -8,8 +8,8 @@ func _ready() -> void:
 		# 设置窗口大小
 		if Global.os_name == "Windows":
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-			DisplayServer.window_set_size(Vector2(1280, 720))
-			DisplayServer.window_set_position(Vector2((viewport_size.x - 1280) / 2, (viewport_size.y - 720) / 2))
+			#DisplayServer.window_set_size(Vector2(1280, 720))
+			#DisplayServer.window_set_position(Vector2((viewport_size.x - 1280) / 2, (viewport_size.y - 720) / 2))
 			Global.is_window_set = true
 		elif Global.os_name == "Android":
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

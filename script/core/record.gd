@@ -3,9 +3,9 @@ extends RefCounted
 
 ## 四色棋棋谱：序列化 / 解析 / 重放。
 ##
-## 文件格式（.txt / .md 内容相同）：
+## 文件格式（.4cc，UTF-8 纯文本；旧 .txt 同内容可导入）：
 ##   # 四色棋棋谱
-##   version: 1
+##   version: 2
 ##   mode: pair
 ##   ...
 ##   1. 21RM22  # 红 (2,1)→(2,2) 走
@@ -18,12 +18,12 @@ extends RefCounted
 
 const Rules = preload("res://script/core/rules.gd")
 
-const VERSION := 1
+const VERSION := 2
 const ACTION_CODE := {"move": "M", "jump": "J", "attack": "A"}
 const CODE_ACTION := {"M": "move", "J": "jump", "A": "attack"}
 const COLOR_NAME := {"R": "红", "G": "绿", "B": "蓝", "Y": "黄"}
 const ACTION_NAME := {"move": "走", "jump": "跳", "attack": "攻"}
-const META_KEYS := ["version", "mode", "ai_level", "date", "result", "moves"]
+const META_KEYS := ["version", "mode", "ai_level", "date", "result", "moves", "title", "desc"]
 
 
 # ---------------------------------------------------------------- 坐标 / 文本
@@ -107,18 +107,23 @@ static func serialize(rules, meta := {}) -> String:
 	var ai_level := int(meta.get("ai_level", 0))
 	var date := str(meta.get("date", Time.get_datetime_string_from_system(false, true)))
 	var result := str(meta.get("result", result_label(rules)))
+	# 标题/说明用于残局列表；写成单行，避免破坏 key: value 结构。
+	var title := str(meta.get("title", "")).replace("\n", " ").strip_edges()
+	var desc := str(meta.get("desc", "")).replace("\n", " ").strip_edges()
 
 	var lines: Array = []
 	lines.append("# 四色棋棋谱 / Four Color Chess Record")
 	lines.append("version: %d" % VERSION)
 	lines.append("mode: %s" % mode)
+	if not title.is_empty():
+		lines.append("title: %s" % title)
+	if not desc.is_empty():
+		lines.append("desc: %s" % desc)
 	lines.append("ai_level: %d" % ai_level)
 	lines.append("date: %s" % date)
 	lines.append("result: %s" % result)
 	lines.append("moves: %d" % history.size())
 	lines.append("")
-	lines.append("# 坐标 1~7；R红 G绿 B蓝 Y黄；M走 J跳 A攻")
-	lines.append("# 每手格式：原位置+颜色+行动+新位置，例：21RM22 = 红从 (2,1) 走到 (2,2)")
 	lines.append("## Moves")
 	lines.append("")
 	for i in range(history.size()):
@@ -210,11 +215,11 @@ static func parse(text: String) -> Dictionary:
 			"line": i + 1,
 		})
 
-	# 版本兼容检查
+	# 版本兼容检查：新版本写 2，旧的 version 1 仍可导入。
 	if meta.has("version"):
 		var v := str(meta["version"])
-		if not v.is_valid_int() or int(v) != VERSION:
-			return _fail("不支持的棋谱版本：%s（当前只支持 %d）" % [v, VERSION], mode)
+		if not v.is_valid_int() or int(v) < 1 or int(v) > VERSION:
+			return _fail("不支持的棋谱版本：%s（当前支持 1~%d）" % [v, VERSION], mode)
 
 	# 模式规范化
 	mode = mode.to_lower()

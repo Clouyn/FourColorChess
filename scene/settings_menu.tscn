@@ -1,11 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://clfmscfxg102p"]
+[gd_scene format=3 uid="uid://clfmscfxg102p"]
 
 [ext_resource type="Script" uid="uid://3h7ryqx43mwe" path="res://script/ui/settings_menu.gd" id="1_31521"]
 [ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_3a7w7"]
 [ext_resource type="Texture2D" uid="uid://i7tpj7qj3fsa" path="res://assets/按键-返回.png" id="3_hf3sh"]
 [ext_resource type="Texture2D" uid="uid://kmlo5q12poyt" path="res://assets/按键-false.png" id="4_8jiws"]
 
-[node name="SettingsMenu" type="Control"]
+[node name="SettingsMenu" type="Control" unique_id=592399070]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,7 +14,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_31521")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=266478779]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.976407, 0.98, 0.8722, 1)
 
-[node name="Window" type="Panel" parent="."]
+[node name="Window" type="Panel" parent="." unique_id=859272685]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,7 +36,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("2_3a7w7")
 
-[node name="Title" type="RichTextLabel" parent="Window"]
+[node name="Title" type="RichTextLabel" parent="Window" unique_id=1771299559]
 layout_mode = 0
 offset_left = 288.0
 offset_top = 32.0
@@ -46,7 +46,7 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 75
 text = "设置"
 
-[node name="Back" type="TextureButton" parent="Window"]
+[node name="Back" type="TextureButton" parent="Window" unique_id=314352562]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
@@ -56,7 +56,7 @@ texture_normal = ExtResource("3_hf3sh")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="IsFullScreen" type="RichTextLabel" parent="Window"]
+[node name="IsFullScreen" type="RichTextLabel" parent="Window" unique_id=264975906]
 layout_mode = 0
 offset_left = 64.0
 offset_top = 216.0
@@ -66,7 +66,7 @@ theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 60
 text = "全屏"
 
-[node name="FullScreenOpen" type="TextureButton" parent="Window"]
+[node name="FullScreenOpen" type="TextureButton" parent="Window" unique_id=490628679]
 layout_mode = 0
 offset_left = 224.0
 offset_top = 216.0

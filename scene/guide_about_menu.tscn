@@ -112,12 +112,24 @@ text = "[url=https://www.bilibili.com/opus/1054934205179363336/]高级玩法[/ur
 [node name="SpecialThanks" type="RichTextLabel" parent="Window" unique_id=118893925]
 layout_mode = 0
 offset_left = 48.0
-offset_top = 584.0
+offset_top = 832.0
 offset_right = 696.0
-offset_bottom = 760.0
+offset_bottom = 1008.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 50
 text = "特别感谢：
 Bench233（一只小板凳）"
+
+[node name="Hint" type="Label" parent="Window" unique_id=44173837]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 600.0
+offset_right = 848.0
+offset_bottom = 807.0
+theme_override_colors/font_color = Color(0.70980394, 0.6156863, 0.34117648, 1)
+theme_override_font_sizes/font_size = 40
+text = "轻点/左键：选择 / 落子    
+单指/右键拖动：旋转视角    
+双指/滚轮：缩放"
 
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
