@@ -43,8 +43,7 @@ func _apply_selected_endgame() -> void:
 	var mode := str(data.get("mode", "pair"))
 	var title := str(data.get("title", "残局"))
 	Global.game_mode = mode
-	mode_title.text = "残局：%s（%s）" % [
-		title, "四人模式" if mode == "four" else "双人模式"]
+	mode_title.text = "残局：%s" % [title]
 	_set_mode_buttons_disabled(true)
 	$Window/StartGame.text = "开始残局"
 

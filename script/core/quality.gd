@@ -8,7 +8,8 @@ static func apply(level: String, scene: Node = null) -> void:
 	if tree == null:
 		return
 	var root := tree.root
-	var supports_aa := RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var supports_aa := not compatibility
 
 	match level:
 		"low":
@@ -34,9 +35,11 @@ static func _apply_scene(node: Node, level: String) -> void:
 	if node is WorldEnvironment:
 		var env: Environment = node.environment
 		if env != null:
-			env.glow_enabled = level != "low"
+			var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+			env.glow_enabled = level != "low" and not compatibility
 			env.glow_intensity = 0.12 if level == "high" else 0.08
-			env.adjustment_enabled = level != "low"
+			# Compatibility 渲染器没有桌面后期，保留色彩校正防止画面发淡。
+			env.adjustment_enabled = level != "low" or compatibility
 	elif node is DirectionalLight3D:
 		node.shadow_enabled = level != "low"
 		if level == "high":

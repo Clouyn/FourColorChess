@@ -37,6 +37,7 @@ var _mat_attack: StandardMaterial3D
 var _piece_tweens: Dictionary = {}
 var _shadow_tweens: Dictionary = {}
 var _is_mobile_renderer: bool = false
+var _is_compatibility_renderer: bool = false
 var _shadow_mesh: PlaneMesh
 var _shadow_material: StandardMaterial3D
 
@@ -53,6 +54,7 @@ func _ready() -> void:
 func _setup() -> void:
 	_is_mobile_renderer = str(ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "forward_plus")) == "mobile"
+	_is_compatibility_renderer = str(RenderingServer.get_current_rendering_method()) == "gl_compatibility"
 	camera = $Camera as Camera3D
 	pieces_root = $Pieces as Node3D
 	shadows_root = $Shadows as Node3D
@@ -67,7 +69,19 @@ func _setup() -> void:
 
 func _setup_environment() -> void:
 	var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
-	if _is_mobile_renderer:
+	if _is_compatibility_renderer:
+		# Web 使用的 Compatibility 渲染器没有桌面版的后期光效，
+		# 单独提高对比度和饱和度，避免画面发灰发淡。
+		env.ssao_enabled = false
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.tonemap_exposure = 1.0
+		env.ambient_light_energy = 0.5
+		env.glow_enabled = false
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 1.16
+		env.adjustment_contrast = 1.06
+		env.adjustment_brightness = 1.0
+	elif _is_mobile_renderer:
 		env.ssao_enabled = false
 		env.tonemap_exposure = 1.15
 		env.glow_intensity = 0.14

@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jdcvjh8r2lb4"]
 
-[ext_resource type="Script" path="res://script/ui/endgame_menu.gd" id="1_menu"]
-[ext_resource type="StyleBox" path="res://assets/theme/menu.tres" id="2_panel"]
-[ext_resource type="StyleBox" path="res://assets/theme/menu_press.tres" id="3_press"]
-[ext_resource type="Texture2D" path="res://assets/button/back.png" id="4_back"]
+[ext_resource type="Script" uid="uid://bkoob6bf62rl3" path="res://script/ui/endgame_menu.gd" id="1_menu"]
+[ext_resource type="StyleBox" uid="uid://6ck00ttmwwwl" path="res://assets/theme/menu.tres" id="2_panel"]
+[ext_resource type="StyleBox" uid="uid://djmxsr045l0hv" path="res://assets/theme/menu_press.tres" id="3_press"]
+[ext_resource type="Texture2D" uid="uid://dr8y4352003uf" path="res://assets/button/back.png" id="4_back"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_list"]
 content_margin_left = 12.0
@@ -21,7 +21,7 @@ corner_detail = 1
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
 bg_color = Color(0.85, 0.76, 0.5, 1)
 
-[node name="EndgameMenu" type="Control"]
+[node name="EndgameMenu" type="Control" unique_id=891602393]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +30,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=139998223]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.976, 0.98, 0.872, 1)
 
-[node name="Window" type="Panel" parent="."]
+[node name="Window" type="Panel" parent="." unique_id=915433456]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,17 +52,17 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("2_panel")
 
-[node name="Title" type="RichTextLabel" parent="Window"]
+[node name="Title" type="RichTextLabel" parent="Window" unique_id=1053206853]
 layout_mode = 0
 offset_left = 288.0
 offset_top = 32.0
-offset_right = 800.0
-offset_bottom = 136.0
+offset_right = 808.0
+offset_bottom = 144.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 75
 text = "残局模式"
 
-[node name="Back" type="TextureButton" parent="Window"]
+[node name="Back" type="TextureButton" parent="Window" unique_id=1704014971]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 40.0
@@ -72,7 +72,7 @@ texture_normal = ExtResource("4_back")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="OfficialTab" type="Button" parent="Window"]
+[node name="OfficialTab" type="Button" parent="Window" unique_id=1188367152]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 150.0
@@ -90,7 +90,7 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "官方残局"
 
-[node name="CommunityTab" type="Button" parent="Window"]
+[node name="CommunityTab" type="Button" parent="Window" unique_id=1725526514]
 layout_mode = 0
 offset_left = 364.0
 offset_top = 150.0
@@ -108,7 +108,7 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "社区残局"
 
-[node name="EndgameList" type="ItemList" parent="Window"]
+[node name="EndgameList" type="ItemList" parent="Window" unique_id=461201772]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 250.0
@@ -125,7 +125,7 @@ theme_override_styles/hovered_selected_focus = SubResource("StyleBoxFlat_selecte
 theme_override_styles/selected = SubResource("StyleBoxFlat_selected")
 theme_override_styles/selected_focus = SubResource("StyleBoxFlat_selected")
 
-[node name="InfoText" type="RichTextLabel" parent="Window"]
+[node name="InfoText" type="RichTextLabel" parent="Window" unique_id=1077206699]
 layout_mode = 0
 offset_left = 1120.0
 offset_top = 250.0
@@ -136,13 +136,12 @@ theme_override_font_sizes/normal_font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_list")
 bbcode_enabled = true
 
-[node name="StartEndgame" type="Button" parent="Window"]
+[node name="StartEndgame" type="Button" parent="Window" unique_id=487791085]
 layout_mode = 0
 offset_left = 1120.0
 offset_top = 790.0
 offset_right = 1780.0
 offset_bottom = 880.0
-disabled = true
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -153,15 +152,15 @@ theme_override_styles/normal = ExtResource("2_panel")
 theme_override_styles/pressed = ExtResource("3_press")
 theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
+disabled = true
 text = "选择残局"
 
-[node name="Import" type="Button" parent="Window"]
-visible = false
+[node name="Import" type="Button" parent="Window" unique_id=1669916902]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 790.0
-offset_right = 280.0
-offset_bottom = 870.0
+offset_left = 312.0
+offset_top = 792.0
+offset_right = 544.0
+offset_bottom = 872.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -174,13 +173,12 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "导入残局"
 
-[node name="Delete" type="Button" parent="Window"]
-visible = false
+[node name="Delete" type="Button" parent="Window" unique_id=904405808]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 790.0
-offset_right = 500.0
-offset_bottom = 870.0
+offset_left = 576.0
+offset_top = 792.0
+offset_right = 776.0
+offset_bottom = 872.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -193,12 +191,12 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "删除"
 
-[node name="Refresh" type="Button" parent="Window"]
+[node name="Refresh" type="Button" parent="Window" unique_id=154631775]
 layout_mode = 0
-offset_left = 520.0
-offset_top = 790.0
-offset_right = 752.0
-offset_bottom = 870.0
+offset_left = 48.0
+offset_top = 792.0
+offset_right = 280.0
+offset_bottom = 872.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -211,7 +209,7 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "刷新列表"
 
-[node name="Hint" type="Label" parent="Window"]
+[node name="Hint" type="Label" parent="Window" unique_id=1539757827]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 890.0
@@ -219,10 +217,9 @@ offset_right = 1080.0
 offset_bottom = 952.0
 theme_override_colors/font_color = Color(0.45, 0.38, 0.26, 1)
 theme_override_font_sizes/font_size = 20
-autowrap_mode = 2
 text = "官方残局随项目提供；选好后回开始菜单设置 AI 与难度。"
 
-[node name="Status" type="Label" parent="Window"]
+[node name="Status" type="Label" parent="Window" unique_id=74748074]
 layout_mode = 0
 offset_left = 48.0
 offset_top = 958.0
@@ -230,4 +227,3 @@ offset_right = 1080.0
 offset_bottom = 1018.0
 theme_override_colors/font_color = Color(0.662745, 0.556863, 0.270588, 1)
 theme_override_font_sizes/font_size = 22
-text = ""

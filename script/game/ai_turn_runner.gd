@@ -11,7 +11,13 @@ var _cancel_requested := false
 
 
 ## 在后台线程思考；返回 {"from","to","type"}，无着法返回 {}。
+## Web 导出使用单线程运行时，不能依赖 Thread，改为主线程同步思考。
 func think(state, depth: int, time_ms: int) -> Dictionary:
+	if OS.has_feature("web"):
+		var no_cancel := func() -> bool:
+			return false
+		return AiEngine.new().choose_action(state, depth, time_ms, no_cancel)
+
 	var state_copy = state.clone()
 	var cancel_check := func() -> bool:
 		_cancel_mutex.lock()
@@ -45,19 +51,23 @@ func think(state, depth: int, time_ms: int) -> Dictionary:
 
 
 func reset_cancel() -> void:
+	if OS.has_feature("web"):
+		return
 	_cancel_mutex.lock()
 	_cancel_requested = false
 	_cancel_mutex.unlock()
 
 
 func cancel() -> void:
+	if OS.has_feature("web"):
+		return
 	_cancel_mutex.lock()
 	_cancel_requested = true
 	_cancel_mutex.unlock()
 
 
 func is_running() -> bool:
-	return _thread != null and _thread.is_alive()
+	return not OS.has_feature("web") and _thread != null and _thread.is_alive()
 
 
 func shutdown() -> void:

@@ -130,9 +130,9 @@ text = "画质"
 [node name="Quality" type="Button" parent="Window" unique_id=563861134]
 layout_mode = 0
 offset_left = 224.0
-offset_top = 628.0
+offset_top = 640.0
 offset_right = 600.0
-offset_bottom = 724.0
+offset_bottom = 736.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
