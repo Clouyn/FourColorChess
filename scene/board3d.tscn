@@ -1,13 +1,140 @@
 [gd_scene format=3 uid="uid://1fr01ncb4aes"]
 
-[ext_resource type="Script" path="res://script/game/board3d.gd" id="1_board"]
+[ext_resource type="Script" uid="uid://dwjeovct3uh6f" path="res://script/game/board3d.gd" id="1_board"]
+[ext_resource type="Script" uid="uid://cwkdrfujeyisf" path="res://script/game/board_view.gd" id="2_view"]
+[ext_resource type="Script" uid="uid://bs5wedg0ekcsd" path="res://script/game/orbit_camera.gd" id="3_camera"]
+[ext_resource type="PackedScene" uid="uid://bqb40jfahldsw" path="res://assets/3d/board.glb" id="4_board_glb"]
+[ext_resource type="Script" uid="uid://cdipqrib3c8gh" path="res://script/game/replay_panel.gd" id="5_panel"]
+[ext_resource type="Script" uid="uid://sxt5q1e7151c" path="res://script/game/online_panel.gd" id="6_online"]
 
-[node name="Board3D" type="Node3D" unique_id=733628718]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.76, 0.79, 0.84, 1)
+sky_horizon_color = Color(0.94, 0.93, 0.91, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.58, 0.56, 0.53, 1)
+ground_horizon_color = Color(0.88, 0.87, 0.84, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.62
+tonemap_mode = 4
+tonemap_exposure = 1.25
+glow_enabled = true
+glow_intensity = 0.12
+glow_bloom = 0.02
+glow_hdr_threshold = 1.1
+adjustment_enabled = true
+adjustment_saturation = 1.02
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(6, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_replay_panel"]
+bg_color = Color(0.96, 0.94, 0.87, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.45, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_replay_selected"]
+bg_color = Color(0.85, 0.76, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_online"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.96, 0.94, 0.87, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.45, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Board3D" type="Node3D" unique_id=1073028730]
 script = ExtResource("1_board")
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1006540578]
+[node name="BoardView" type="Node3D" parent="." unique_id=1043874787]
+script = ExtResource("2_view")
 
-[node name="Status" type="Label" parent="UI" unique_id=1607578566]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="BoardView" unique_id=821709935]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="BoardView" unique_id=691237458]
+transform = Transform3D(0.84804827, 0.44939676, -0.28081426, 0, 0.52991927, 0.8480481, 0.52991897, -0.7191857, 0.44939712, 0, 0, 0)
+light_color = Color(1, 0.97, 0.93, 1)
+light_energy = 2.0
+light_angular_distance = 2.8
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+shadow_blur = 2.0
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 2.5
+
+[node name="Fill" type="OmniLight3D" parent="BoardView" unique_id=1111712041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.55, 0.55)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.3
+omni_range = 4.0
+
+[node name="Fill2" type="OmniLight3D" parent="BoardView" unique_id=924524156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.42, -0.5)
+light_color = Color(0.98, 0.97, 0.95, 1)
+light_energy = 0.2
+omni_range = 4.0
+
+[node name="Rim" type="OmniLight3D" parent="BoardView" unique_id=1131670550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.85)
+light_color = Color(1, 0.98, 0.95, 1)
+light_energy = 0.18
+omni_range = 4.0
+
+[node name="Ground" type="MeshInstance3D" parent="BoardView" unique_id=1683376038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+material_override = SubResource("StandardMaterial3D_ground")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Camera" type="Camera3D" parent="BoardView" unique_id=889753121]
+current = true
+fov = 45.0
+script = ExtResource("3_camera")
+
+[node name="Board" parent="BoardView" unique_id=573963774 instance=ExtResource("4_board_glb")]
+
+[node name="Pieces" type="Node3D" parent="BoardView" unique_id=224319742]
+
+[node name="Shadows" type="Node3D" parent="BoardView" unique_id=1451758079]
+
+[node name="Highlights" type="Node3D" parent="BoardView" unique_id=1319697992]
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1606150314]
+
+[node name="Status" type="Label" parent="UI" unique_id=826686656]
 offset_left = 36.0
 offset_top = 24.0
 offset_right = 760.0
@@ -19,16 +146,16 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 36
 text = "四色棋"
 
-[node name="Hint" type="Label" parent="UI" unique_id=845783827]
+[node name="Hint" type="Label" parent="UI" unique_id=961995225]
 offset_left = 38.0
 offset_top = 80.0
 offset_right = 980.0
 offset_bottom = 112.0
 theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
 theme_override_font_sizes/font_size = 19
-text = "左键：选择 / 落子    右键拖动：旋转视角    滚轮：缩放    R：重开"
+text = "轻点/左键：选择 / 落子    单指/右键拖动：旋转视角    双指/滚轮：缩放"
 
-[node name="Back" type="Button" parent="UI" unique_id=1608119389]
+[node name="Back" type="Button" parent="UI" unique_id=1504631939]
 offset_left = 38.0
 offset_top = 122.0
 offset_right = 178.0
@@ -36,10 +163,175 @@ offset_bottom = 176.0
 theme_override_font_sizes/font_size = 20
 text = "返回菜单"
 
-[node name="SaveRecord" type="Button" parent="UI" unique_id=2125766917]
+[node name="SaveRecord" type="Button" parent="UI" unique_id=378855319]
 offset_left = 190.0
 offset_top = 122.0
 offset_right = 370.0
 offset_bottom = 176.0
 theme_override_font_sizes/font_size = 20
 text = "保存棋谱"
+
+[node name="ReplayPanel" type="Control" parent="UI" unique_id=415824852]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_panel")
+
+[node name="MoveInfo" type="Label" parent="UI/ReplayPanel" unique_id=1618881985]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 184.0
+offset_right = 1478.0
+offset_bottom = 224.0
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+text = "第 0 手：初始局面"
+
+[node name="ListPanel" type="VBoxContainer" parent="UI/ReplayPanel" unique_id=204169907]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = 170.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="ListTitle" type="Label" parent="UI/ReplayPanel/ListPanel" unique_id=1441877727]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+text = "棋谱"
+
+[node name="MoveList" type="ItemList" parent="UI/ReplayPanel/ListPanel" unique_id=850099278]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_colors/font_selected_color = Color(0.12, 0.09, 0.05, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/panel = SubResource("StyleBoxFlat_replay_panel")
+theme_override_styles/selected = SubResource("StyleBoxFlat_replay_selected")
+theme_override_styles/selected_focus = SubResource("StyleBoxFlat_replay_selected")
+
+[node name="Bar" type="HBoxContainer" parent="UI/ReplayPanel" unique_id=906017692]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -92.0
+offset_right = 500.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Prev" type="Button" parent="UI/ReplayPanel/Bar" unique_id=1672580712]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "上一步"
+
+[node name="Next" type="Button" parent="UI/ReplayPanel/Bar" unique_id=321076795]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "下一步"
+
+[node name="Auto" type="Button" parent="UI/ReplayPanel/Bar" unique_id=1257916203]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "自动播放"
+
+[node name="ContinueLocal" type="Button" parent="UI/ReplayPanel/Bar" unique_id=2025988479]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "继续对局（本地）"
+
+[node name="ContinueAI" type="Button" parent="UI/ReplayPanel/Bar" unique_id=1402622460]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "继续对局（AI）"
+
+[node name="OnlinePanel" type="PanelContainer" parent="UI" unique_id=1136457590]
+visible = false
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_online")
+script = ExtResource("6_online")
+
+[node name="Content" type="VBoxContainer" parent="UI/OnlinePanel" unique_id=1416587208]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UI/OnlinePanel/Content" unique_id=2096019355]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 26
+text = "联机对局"
+
+[node name="Players" type="RichTextLabel" parent="UI/OnlinePanel/Content" unique_id=544774322]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/normal_font_size = 19
+bbcode_enabled = true
+
+[node name="Separator" type="HSeparator" parent="UI/OnlinePanel/Content" unique_id=804899605]
+layout_mode = 2
+
+[node name="ChatTitle" type="Label" parent="UI/OnlinePanel/Content" unique_id=2004694050]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/font_size = 22
+text = "聊天"
+
+[node name="ChatLog" type="RichTextLabel" parent="UI/OnlinePanel/Content" unique_id=2036053386]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.22, 0.16, 0.1, 1)
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = true
+scroll_following = true
+
+[node name="InputRow" type="HBoxContainer" parent="UI/OnlinePanel/Content" unique_id=701575038]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChatInput" type="LineEdit" parent="UI/OnlinePanel/Content/InputRow" unique_id=286653842]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+placeholder_text = "输入聊天内容…"
+
+[node name="Send" type="Button" parent="UI/OnlinePanel/Content/InputRow" unique_id=1074381312]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "发送"
+
+[node name="Status" type="Label" parent="UI/OnlinePanel/Content" unique_id=1660127867]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.27, 0.21, 1)
+theme_override_font_sizes/font_size = 16
+text = "联机中"

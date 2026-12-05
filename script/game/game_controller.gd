@@ -109,11 +109,6 @@ func handle_input(event: InputEvent) -> void:
 	if _ai_running:
 		_press_active = false
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
-		if net_online:
-			return
-		get_tree().reload_current_scene()
-		return
 	if game_over:
 		_press_active = false
 		return

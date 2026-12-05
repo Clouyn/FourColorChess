@@ -1,10 +1,11 @@
 extends Node3D
 
-## 3D 棋盘视图：环境、灯光、相机、棋子、选中浮起、目标高亮。
-## 只负责“显示”，不处理规则、回合或 AI。
+## 3D 棋盘视图：环境、灯光、相机和棋盘在 board3d.tscn 中；
+## 棋子、接触阴影和高亮属于重复生成内容，在代码里建池。
 
 const Rules = preload("res://script/core/rules.gd")
-const BOARD_SCENE = preload("res://assets/3d/board.glb")
+const MAT_MOVE = preload("res://assets/3d/highlight_move.tres")
+const MAT_ATTACK = preload("res://assets/3d/highlight_attack.tres")
 const GHOST_SCENE = preload("res://assets/3d/highlight.glb")
 const PIECE_SCENES := {
 	"R": preload("res://assets/3d/piece_red.glb"),
@@ -19,6 +20,9 @@ const FLOAT_HEIGHT := 0.015
 const PIECE_COLORS := ["R", "G", "B", "Y"]
 const SHADOW_SIZE := 0.054
 const SHADOW_ALPHA := 0.45
+const PIECES_PER_COLOR := 5
+const SHADOW_POOL_SIZE := 20
+const HIGHLIGHT_POOL_SIZE := 16
 
 var camera: Camera3D
 var pieces_root: Node3D
@@ -36,44 +40,41 @@ var _is_mobile_renderer: bool = false
 var _shadow_mesh: PlaneMesh
 var _shadow_material: StandardMaterial3D
 
+var _all_pieces: Array[Node3D] = []
+var _piece_pools: Dictionary = {"R": [], "G": [], "B": [], "Y": []}
+var _shadow_pool: Array[Node3D] = []
+var _highlight_pool: Array[Node3D] = []
 
-func build() -> void:
+
+func _ready() -> void:
+	_setup()
+
+
+func _setup() -> void:
 	_is_mobile_renderer = str(ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "forward_plus")) == "mobile"
-	_build_environment()
-	_build_lighting()
-	_build_ground()
-	_build_camera()
-	_build_board()
-	_build_containers()
-	_build_highlight_materials()
+	camera = $Camera as Camera3D
+	pieces_root = $Pieces as Node3D
+	shadows_root = $Shadows as Node3D
+	highlights_root = $Highlights as Node3D
+	_mat_move = MAT_MOVE
+	_mat_attack = MAT_ATTACK
+	_setup_environment()
+	_setup_pools()
 	if _is_mobile_renderer:
-		_build_shadow_resources()
+		camera.call("set_distance", 1.03)
 
 
-# ---------------------------------------------------------------- 场景搭建
-
-func _build_environment() -> void:
-	var env := Environment.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.76, 0.79, 0.84)
-	sky_mat.sky_horizon_color = Color(0.94, 0.93, 0.91)
-	sky_mat.sky_curve = 0.12
-	sky_mat.ground_bottom_color = Color(0.58, 0.56, 0.53)
-	sky_mat.ground_horizon_color = Color(0.88, 0.87, 0.84)
-	sky_mat.sun_angle_max = 0.0
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.62
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	# 移动端没有 SSAO/TAA，稍微压曝光、加对比度，保持原来的柔和木质感。
-	env.tonemap_exposure = 1.15 if _is_mobile_renderer else 1.25
-	# SSAO 只在 Forward+ 生效；移动端改用棋子底部的接触阴影。
-	env.ssao_enabled = not _is_mobile_renderer
-	if not _is_mobile_renderer:
+func _setup_environment() -> void:
+	var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
+	if _is_mobile_renderer:
+		env.ssao_enabled = false
+		env.tonemap_exposure = 1.15
+		env.glow_intensity = 0.14
+		env.adjustment_saturation = 1.05
+		env.adjustment_contrast = 1.03
+	else:
+		env.ssao_enabled = true
 		env.ssao_radius = 0.5
 		env.ssao_intensity = 1.0
 		env.ssao_power = 1.1
@@ -81,106 +82,42 @@ func _build_environment() -> void:
 		env.ssao_horizon = 0.06
 		env.ssao_sharpness = 0.95
 		env.ssao_light_affect = 0.05
-	env.glow_enabled = true
-	env.glow_intensity = 0.14 if _is_mobile_renderer else 0.12
-	env.glow_bloom = 0.02
-	env.glow_hdr_threshold = 1.1
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.05 if _is_mobile_renderer else 1.02
-	env.adjustment_contrast = 1.03 if _is_mobile_renderer else 1.0
-	var we := WorldEnvironment.new()
-	we.name = "WorldEnvironment"
-	we.environment = env
-	add_child(we)
 
 
-func _build_lighting() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-58.0, -32.0, 0.0)
-	sun.light_energy = 2.0
-	sun.light_color = Color(1.0, 0.97, 0.93)
-	sun.shadow_enabled = true
-	sun.light_angular_distance = 2.8
-	sun.shadow_blur = 2.0
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 1.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_blend_splits = true
-	# 棋盘只有约 0.45m，收窄阴影覆盖范围可显著提升阴影精度。
-	sun.directional_shadow_max_distance = 2.5
-	add_child(sun)
+## 棋子/阴影/高亮是重复内容，按固定数量建池；场景里只放三个空容器。
+func _setup_pools() -> void:
+	_all_pieces.clear()
+	for color in PIECE_COLORS:
+		_piece_pools[color].clear()
+		for i in range(PIECES_PER_COLOR):
+			var node := (PIECE_SCENES[color] as PackedScene).instantiate() as Node3D
+			node.name = "%s%d" % [color, i + 1]
+			node.visible = false
+			pieces_root.add_child(node)
+			_piece_pools[color].append(node)
+			_all_pieces.append(node)
 
-	var fill := OmniLight3D.new()
-	fill.name = "Fill"
-	fill.position = Vector3(-0.55, 0.55, 0.55)
-	fill.light_energy = 0.30
-	fill.omni_range = 4.0
-	fill.light_color = Color(0.82, 0.88, 1.0)
-	add_child(fill)
+	_build_shadow_resources()
+	_shadow_pool.clear()
+	for i in range(SHADOW_POOL_SIZE):
+		var shadow := MeshInstance3D.new()
+		shadow.name = "S%d" % (i + 1)
+		shadow.mesh = _shadow_mesh
+		shadow.material_override = _shadow_material
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shadow.visible = false
+		shadows_root.add_child(shadow)
+		_shadow_pool.append(shadow)
 
-	var fill2 := OmniLight3D.new()
-	fill2.name = "Fill2"
-	fill2.position = Vector3(0.6, 0.42, -0.5)
-	fill2.light_energy = 0.20
-	fill2.omni_range = 4.0
-	fill2.light_color = Color(0.98, 0.97, 0.95)
-	add_child(fill2)
-
-	var rim := OmniLight3D.new()
-	rim.name = "Rim"
-	rim.position = Vector3(0.0, 0.45, -0.85)
-	rim.light_energy = 0.18
-	rim.omni_range = 4.0
-	rim.light_color = Color(1.0, 0.98, 0.95)
-	add_child(rim)
+	_highlight_pool.clear()
+	for i in range(HIGHLIGHT_POOL_SIZE):
+		var ghost := (GHOST_SCENE as PackedScene).instantiate() as Node3D
+		ghost.name = "H%d" % (i + 1)
+		ghost.visible = false
+		highlights_root.add_child(ghost)
+		_highlight_pool.append(ghost)
 
 
-func _build_ground() -> void:
-	var ground := MeshInstance3D.new()
-	ground.name = "Ground"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(6.0, 6.0)
-	ground.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.74, 0.72, 0.68)
-	mat.roughness = 0.95
-	ground.material_override = mat
-	ground.position = Vector3(0.0, -0.02, 0.0)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ground)
-
-
-func _build_camera() -> void:
-	camera = Camera3D.new()
-	camera.name = "Camera"
-	camera.fov = 45.0
-	camera.set_script(load("res://script/game/orbit_camera.gd"))
-	if _is_mobile_renderer:
-		camera.set("distance", 1.03)
-	add_child(camera)
-	camera.current = true
-
-
-func _build_board() -> void:
-	var board := BOARD_SCENE.instantiate() as Node3D
-	board.name = "Board"
-	add_child(board)
-
-
-func _build_containers() -> void:
-	shadows_root = Node3D.new()
-	shadows_root.name = "Shadows"
-	add_child(shadows_root)
-	pieces_root = Node3D.new()
-	pieces_root.name = "Pieces"
-	add_child(pieces_root)
-	highlights_root = Node3D.new()
-	highlights_root.name = "Highlights"
-	add_child(highlights_root)
-
-
-## 移动端没有 SSAO：用一张径向渐变的透明贴图给每颗棋子做接触阴影。
 func _build_shadow_resources() -> void:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(0.0, 0.0, 0.0, SHADOW_ALPHA))
@@ -202,62 +139,42 @@ func _build_shadow_resources() -> void:
 	_shadow_mesh.size = Vector2(SHADOW_SIZE, SHADOW_SIZE)
 
 
-func _build_highlight_materials() -> void:
-	_mat_move = _make_ghost_material(Color(0.28, 0.78, 1.0), 0.30, 1.1, BaseMaterial3D.CULL_DISABLED)
-	_mat_attack = _make_ghost_material(Color(1.0, 0.22, 0.16), 0.85, 1.3, BaseMaterial3D.CULL_FRONT)
-
-
-func _make_ghost_material(color: Color, alpha: float, energy: float, cull: BaseMaterial3D.CullMode) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(color.r, color.g, color.b, alpha)
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = energy
-	mat.cull_mode = cull
-	return mat
-
-
 # ---------------------------------------------------------------- 棋子显示
 
 ## 按棋盘数组重建全部棋子（用于开局、复盘跳转、继续对局）。
 func sync_pieces(board: Array) -> void:
 	reset_visual()
+	for node in _all_pieces:
+		node.visible = false
 	_clear_shadows()
-	for node in piece_nodes.values():
-		if is_instance_valid(node):
-			if node.get_parent() != null:
-				node.get_parent().remove_child(node)
-			node.queue_free()
 	piece_nodes.clear()
+	var next := {"R": 0, "G": 0, "B": 0, "Y": 0}
 	for index in range(board.size()):
 		var color := str(board[index])
-		if color in PIECE_COLORS:
-			_spawn_piece(index, color)
+		if not _piece_pools.has(color):
+			continue
+		var pool: Array = _piece_pools[color]
+		var slot: int = int(next[color])
+		if slot >= pool.size():
+			continue
+		var node: Node3D = pool[slot]
+		next[color] = slot + 1
+		node.visible = true
+		node.position = grid_to_world(index)
+		piece_nodes[index] = node
+		_assign_shadow(index)
 
 
-func _spawn_piece(index: int, color: String) -> void:
-	var scene := PIECE_SCENES[color] as PackedScene
-	var node := scene.instantiate() as Node3D
-	node.name = "Piece_%d" % index
-	node.position = grid_to_world(index)
-	pieces_root.add_child(node)
-	piece_nodes[index] = node
-	_spawn_piece_shadow(index)
-
-
-func _spawn_piece_shadow(index: int) -> void:
-	if _shadow_material == null:
+func _assign_shadow(index: int) -> void:
+	if not _is_mobile_renderer:
 		return
-	var shadow := MeshInstance3D.new()
-	shadow.name = "Shadow_%d" % index
-	shadow.mesh = _shadow_mesh
-	shadow.material_override = _shadow_material
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shadow.position = _shadow_position(index)
-	shadows_root.add_child(shadow)
-	shadow_nodes[index] = shadow
+	for shadow in _shadow_pool:
+		if shadow.visible:
+			continue
+		shadow.visible = true
+		shadow.position = _shadow_position(index)
+		shadow_nodes[index] = shadow
+		return
 
 
 func _shadow_position(index: int) -> Vector3:
@@ -269,25 +186,22 @@ func _clear_shadows() -> void:
 		if tween != null and tween.is_valid():
 			tween.kill()
 	_shadow_tweens.clear()
-	for node in shadow_nodes.values():
-		if is_instance_valid(node):
-			if node.get_parent() != null:
-				node.get_parent().remove_child(node)
-			node.queue_free()
+	for shadow in _shadow_pool:
+		shadow.visible = false
 	shadow_nodes.clear()
 
 
 func _remove_shadow(index: int) -> void:
 	_kill_shadow_tween(index)
 	var node: Node3D = shadow_nodes.get(index, null) as Node3D
-	if node != null and is_instance_valid(node):
-		node.queue_free()
+	if node != null:
+		node.visible = false
 	shadow_nodes.erase(index)
 
 
 func _move_shadow(from_index: int, to_index: int) -> void:
 	var node: Node3D = shadow_nodes.get(from_index, null) as Node3D
-	if node == null or not is_instance_valid(node):
+	if node == null:
 		return
 	shadow_nodes.erase(from_index)
 	shadow_nodes[to_index] = node
@@ -306,7 +220,7 @@ func _kill_shadow_tween(index: int) -> void:
 		_shadow_tweens.erase(index)
 
 
-## 清理所有棋子补间与高亮（不动棋子节点）。
+## 清理所有补间与高亮（不隐藏棋子）。
 func reset_visual() -> void:
 	for tween in _piece_tweens.values():
 		if tween != null and tween.is_valid():
@@ -326,7 +240,7 @@ func apply_move_visual(from_index: int, to_index: int, type: String) -> void:
 		if captured != null:
 			_kill_piece_tween(to_index)
 			piece_nodes.erase(to_index)
-			captured.queue_free()
+			captured.visible = false
 		_remove_shadow(to_index)
 
 	piece_nodes.erase(from_index)
@@ -334,7 +248,6 @@ func apply_move_visual(from_index: int, to_index: int, type: String) -> void:
 	_move_shadow(from_index, to_index)
 	if moving_node != null:
 		piece_nodes[to_index] = moving_node
-		moving_node.name = "Piece_%d" % to_index
 		var target_pos := grid_to_world(to_index)
 		var tween := create_tween()
 		tween.tween_property(moving_node, "position", target_pos, 0.18) \
@@ -380,29 +293,29 @@ func _kill_piece_tween(index: int) -> void:
 
 func show_highlights(actions: Array) -> void:
 	clear_highlights()
+	var slot := 0
 	for action in actions:
-		_spawn_highlight(int(action["to"]), str(action["type"]))
-
-
-func _spawn_highlight(index: int, type: String) -> void:
-	var ghost := GHOST_SCENE.instantiate() as Node3D
-	ghost.name = "Highlight_%d" % index
-	var base := grid_to_world(index)
-	if type == "attack":
-		ghost.position = base
-		ghost.scale = Vector3(1.16, 1.16, 1.16)
-		_apply_material_override(ghost, _mat_attack)
-	else:
-		ghost.position = base + Vector3(0.0, 0.0015, 0.0)
-		_apply_material_override(ghost, _mat_move)
-	highlights_root.add_child(ghost)
-	_highlights.append(ghost)
+		if slot >= _highlight_pool.size():
+			break
+		var ghost: Node3D = _highlight_pool[slot]
+		slot += 1
+		var base := grid_to_world(int(action["to"]))
+		if str(action["type"]) == "attack":
+			ghost.position = base
+			ghost.scale = Vector3(1.16, 1.16, 1.16)
+			_apply_material_override(ghost, _mat_attack)
+		else:
+			ghost.position = base + Vector3(0.0, 0.0015, 0.0)
+			ghost.scale = Vector3.ONE
+			_apply_material_override(ghost, _mat_move)
+		ghost.visible = true
+		_highlights.append(ghost)
 
 
 func clear_highlights() -> void:
 	for ghost in _highlights:
 		if is_instance_valid(ghost):
-			ghost.queue_free()
+			ghost.visible = false
 	_highlights.clear()
 
 

@@ -73,6 +73,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				_update_transform()
 
 
+func set_distance(value: float) -> void:
+	distance = clampf(value, min_distance, max_distance)
+	_update_transform()
+
+
 func _current_pinch_distance() -> float:
 	if _touches.size() < 2:
 		return 0.0

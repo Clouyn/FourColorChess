@@ -5,7 +5,7 @@ extends Node
 signal back_pressed
 signal save_pressed
 
-const NORMAL_HINT := "轻点/左键：选择 / 落子    单指/右键拖动：旋转视角    双指/滚轮：缩放    R：重开"
+const NORMAL_HINT := "轻点/左键：选择 / 落子    单指/右键拖动：旋转视角    双指/滚轮：缩放"
 const REPLAY_HINT := "复盘模式：上一步 / 下一步 / 自动播放 / 继续对局（本地或 AI）/ 右侧棋谱可滑动点选"
 
 var status: Label

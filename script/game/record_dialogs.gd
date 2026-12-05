@@ -1,6 +1,6 @@
 extends Node
 
-## 棋谱保存与提示对话框。
+## 棋谱保存与提示对话框。对话框属于纯控制节点，按需在代码里创建。
 
 const Record = preload("res://script/core/record.gd")
 

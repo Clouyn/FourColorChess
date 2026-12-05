@@ -1,96 +1,21 @@
 extends PanelContainer
 
-## 联机对局右侧面板：玩家名单（阵营颜色 + 在线/掉线）、聊天记录与输入框。
+## 联机对局右侧面板：玩家名单、聊天记录与输入框。
+## 所有 UI 节点都在 board3d.tscn 的 UI/OnlinePanel 下。
 
-var _players_label: RichTextLabel
-var _chat_log: RichTextLabel
-var _chat_input: LineEdit
-var _send_button: Button
-var _status_label: Label
 var _server_lost: bool = false
 
+@onready var _players_label: RichTextLabel = $Content/Players
+@onready var _chat_log: RichTextLabel = $Content/ChatLog
+@onready var _chat_input: LineEdit = $Content/InputRow/ChatInput
+@onready var _send_button: Button = $Content/InputRow/Send
+@onready var _status_label: Label = $Content/Status
 @onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 
-func setup() -> void:
-	anchor_left = 1.0
-	anchor_right = 1.0
-	anchor_top = 0.0
-	anchor_bottom = 1.0
-	offset_left = -440.0
-	offset_right = -24.0
-	offset_top = 24.0
-	offset_bottom = -24.0
-	mouse_filter = Control.MOUSE_FILTER_STOP
-
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.96, 0.94, 0.87, 0.96)
-	bg.border_color = Color(0.55, 0.45, 0.30)
-	bg.set_border_width_all(2)
-	bg.set_corner_radius_all(8)
-	bg.set_content_margin_all(14)
-	add_theme_stylebox_override("panel", bg)
-
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	add_child(box)
-
-	var title := Label.new()
-	title.text = "联机对局"
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(0.22, 0.16, 0.1))
-	box.add_child(title)
-
-	_players_label = RichTextLabel.new()
-	_players_label.bbcode_enabled = true
-	_players_label.fit_content = true
-	_players_label.custom_minimum_size = Vector2(0, 150)
-	_players_label.add_theme_font_size_override("normal_font_size", 19)
-	_players_label.add_theme_color_override("default_color", Color(0.22, 0.16, 0.1))
-	box.add_child(_players_label)
-
-	var separator := HSeparator.new()
-	box.add_child(separator)
-
-	var chat_title := Label.new()
-	chat_title.text = "聊天"
-	chat_title.add_theme_font_size_override("font_size", 22)
-	chat_title.add_theme_color_override("font_color", Color(0.22, 0.16, 0.1))
-	box.add_child(chat_title)
-
-	_chat_log = RichTextLabel.new()
-	_chat_log.bbcode_enabled = true
-	_chat_log.scroll_following = true
-	_chat_log.scroll_active = true
-	_chat_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_chat_log.add_theme_font_size_override("normal_font_size", 18)
-	_chat_log.add_theme_color_override("default_color", Color(0.22, 0.16, 0.1))
-	box.add_child(_chat_log)
-
-	var input_row := HBoxContainer.new()
-	input_row.add_theme_constant_override("separation", 8)
-	box.add_child(input_row)
-
-	_chat_input = LineEdit.new()
-	_chat_input.placeholder_text = "输入聊天内容…"
-	_chat_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chat_input.add_theme_font_size_override("font_size", 18)
+func _ready() -> void:
 	_chat_input.text_submitted.connect(_on_chat_submitted)
-	input_row.add_child(_chat_input)
-
-	_send_button = Button.new()
-	_send_button.text = "发送"
-	_send_button.custom_minimum_size = Vector2(96, 44)
-	_send_button.add_theme_font_size_override("font_size", 18)
 	_send_button.pressed.connect(_on_send_pressed)
-	input_row.add_child(_send_button)
-
-	_status_label = Label.new()
-	_status_label.text = "联机中"
-	_status_label.add_theme_font_size_override("font_size", 16)
-	_status_label.add_theme_color_override("font_color", Color(0.32, 0.27, 0.21))
-	box.add_child(_status_label)
-
 	net_game.players_changed.connect(_refresh_players)
 	net_game.chat_received.connect(_on_chat_received)
 	net_game.server_lost.connect(_on_server_lost)

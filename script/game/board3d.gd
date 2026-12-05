@@ -1,40 +1,32 @@
 extends Node3D
 
-## 3D 对局组合根：创建视图、HUD、AI 线程、保存对话框、正常对局与复盘。
-## 具体逻辑分别位于 board_view / game_controller / replay_controller 等脚本。
+## 3D 对局组合根。BoardView、ReplayPanel、OnlinePanel 是场景节点；
+## GameHud、AiTurnRunner、RecordDialogs、ReplayController、GameController
+## 属于纯逻辑/控制节点，直接在代码里部署。
 
-const BoardView = preload("res://script/game/board_view.gd")
 const GameHud = preload("res://script/game/game_hud.gd")
 const AiTurnRunner = preload("res://script/game/ai_turn_runner.gd")
 const RecordDialogs = preload("res://script/game/record_dialogs.gd")
-const ReplayPanel = preload("res://script/game/replay_panel.gd")
 const ReplayController = preload("res://script/game/replay_controller.gd")
 const GameController = preload("res://script/game/game_controller.gd")
-const OnlinePanel = preload("res://script/game/online_panel.gd")
 
-var view
+@onready var view = $BoardView
+@onready var replay_panel = $UI/ReplayPanel
+@onready var online_panel = $UI/OnlinePanel
+@onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
+
 var hud
 var runner
 var dialogs
-var replay_panel
-var replay
 var game
-var online_panel
+var replay
 var _leave_requested: bool = false
-
-@onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 
 func _ready() -> void:
-	view = BoardView.new()
-	view.name = "BoardView"
-	add_child(view)
-	view.build()
-
 	hud = GameHud.new()
-	hud.name = "Hud"
+	hud.name = "GameHud"
 	add_child(hud)
-	hud.setup($UI)
 
 	runner = AiTurnRunner.new()
 	runner.name = "AiTurnRunner"
@@ -44,26 +36,20 @@ func _ready() -> void:
 	dialogs.name = "RecordDialogs"
 	add_child(dialogs)
 
-	replay_panel = ReplayPanel.new()
-	replay_panel.name = "ReplayPanel"
-	$UI.add_child(replay_panel)
-	replay_panel.setup_ui()
-
 	game = GameController.new()
 	game.name = "GameController"
 	add_child(game)
-	game.setup(view, hud, runner, dialogs)
 
 	replay = ReplayController.new()
 	replay.name = "ReplayController"
 	add_child(replay)
+
+	hud.setup($UI)
+	game.setup(view, hud, runner, dialogs)
 	replay.setup(view, replay_panel, hud, dialogs, game)
 
 	if net_game.is_online:
-		online_panel = OnlinePanel.new()
-		online_panel.name = "OnlinePanel"
-		$UI.add_child(online_panel)
-		online_panel.setup()
+		online_panel.show()
 
 	hud.back_pressed.connect(_on_back)
 	hud.save_pressed.connect(game.save_record)

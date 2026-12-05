@@ -36,12 +36,10 @@ func _on_back() -> void:
 
 func _on_pair_mode() -> void:
 	Global.game_mode = "pair"
-	mode_title.text = "游戏模式：双人模式（红绿 vs 蓝黄）"
 
 
 func _on_four_person_mode() -> void:
 	Global.game_mode = "four"
-	mode_title.text = "游戏模式：四人模式（红 / 绿 / 蓝 / 黄）"
 
 
 func _on_ai_open() -> void:
