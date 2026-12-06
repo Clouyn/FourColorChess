@@ -96,12 +96,12 @@ func _setup_compatibility_environment(env: Environment) -> void:
 	env.background_color = Color(0.960, 0.910, 0.830)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.96, 0.90)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.9
+	env.tonemap_exposure = 0.8
 	env.glow_enabled = false
-	env.adjustment_saturation = 0.9
-	env.adjustment_contrast = 1.0
+	env.adjustment_saturation = 0.95
+	env.adjustment_contrast = 0.98
 	env.adjustment_brightness = 1.0
 
 	# Compatibility 的直射光偏硬，稍微降低强度并加暖，
@@ -109,7 +109,7 @@ func _setup_compatibility_environment(env: Environment) -> void:
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun != null:
 		sun.light_color = Color(1.0, 0.90, 0.80)
-		sun.light_energy = 0.85
+		sun.light_energy = 0.8
 
 	# Compatibility 的天空背景不可靠，用放大的不受光地面铺满背景。
 	var ground := get_node_or_null("Ground") as MeshInstance3D
@@ -118,7 +118,7 @@ func _setup_compatibility_environment(env: Environment) -> void:
 			(ground.mesh as PlaneMesh).size = Vector2(40.0, 40.0)
 		var ground_mat := StandardMaterial3D.new()
 		ground_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ground_mat.albedo_color = Color(0.98, 0.94, 0.89)
+		ground_mat.albedo_color = Color(0.92, 0.86, 0.78)
 		ground.material_override = ground_mat
 	_add_compatibility_board_shadow()
 
