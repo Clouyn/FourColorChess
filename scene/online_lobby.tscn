@@ -84,7 +84,7 @@ layout_mode = 0
 offset_left = 48.0
 offset_top = 240.0
 offset_right = 400.0
-offset_bottom = 320.0
+offset_bottom = 368.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -102,7 +102,7 @@ layout_mode = 0
 offset_left = 416.0
 offset_top = 240.0
 offset_right = 768.0
-offset_bottom = 320.0
+offset_bottom = 368.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -120,7 +120,7 @@ layout_mode = 0
 offset_left = 784.0
 offset_top = 240.0
 offset_right = 1136.0
-offset_bottom = 320.0
+offset_bottom = 368.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -136,19 +136,19 @@ text = "大乱斗模式"
 [node name="NameLabel" type="Label" parent="Window" unique_id=341840931]
 layout_mode = 0
 offset_left = 48.0
-offset_top = 360.0
+offset_top = 408.0
 offset_right = 220.0
-offset_bottom = 420.0
+offset_bottom = 468.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 32
 text = "名字"
 
 [node name="NameEdit" type="LineEdit" parent="Window" unique_id=410466864]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 352.0
-offset_right = 700.0
-offset_bottom = 412.0
+offset_left = 152.0
+offset_top = 392.0
+offset_right = 640.0
+offset_bottom = 472.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
 theme_override_constants/caret_width = 3
@@ -158,20 +158,20 @@ text = "玩家"
 
 [node name="IPLabel" type="Label" parent="Window" unique_id=2046707725]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 440.0
-offset_right = 220.0
-offset_bottom = 500.0
+offset_left = 56.0
+offset_top = 536.0
+offset_right = 228.0
+offset_bottom = 596.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 32
 text = "IP"
 
 [node name="IPEdit" type="LineEdit" parent="Window" unique_id=1571632563]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 432.0
-offset_right = 700.0
-offset_bottom = 492.0
+offset_left = 152.0
+offset_top = 520.0
+offset_right = 640.0
+offset_bottom = 600.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
 theme_override_constants/caret_width = 3
@@ -181,20 +181,20 @@ text = "127.0.0.1"
 
 [node name="PortLabel" type="Label" parent="Window" unique_id=704209311]
 layout_mode = 0
-offset_left = 760.0
-offset_top = 440.0
-offset_right = 860.0
-offset_bottom = 500.0
+offset_left = 712.0
+offset_top = 536.0
+offset_right = 812.0
+offset_bottom = 596.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 32
 text = "端口"
 
 [node name="PortEdit" type="LineEdit" parent="Window" unique_id=1810508612]
 layout_mode = 0
-offset_left = 880.0
-offset_top = 432.0
-offset_right = 1100.0
-offset_bottom = 492.0
+offset_left = 808.0
+offset_top = 520.0
+offset_right = 1128.0
+offset_bottom = 600.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_colors/caret_color = Color(0.6627451, 0.5568628, 0.27058825, 1)
 theme_override_constants/caret_width = 3
@@ -205,9 +205,9 @@ text = "8080"
 [node name="CreateServer" type="Button" parent="Window" unique_id=1542626716]
 layout_mode = 0
 offset_left = 48.0
-offset_top = 540.0
+offset_top = 660.0
 offset_right = 380.0
-offset_bottom = 640.0
+offset_bottom = 760.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -222,10 +222,10 @@ text = "创建房间"
 
 [node name="JoinServer" type="Button" parent="Window" unique_id=1081371245]
 layout_mode = 0
-offset_left = 400.0
-offset_top = 540.0
-offset_right = 732.0
-offset_bottom = 640.0
+offset_left = 408.0
+offset_top = 660.0
+offset_right = 740.0
+offset_bottom = 760.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
 theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
@@ -241,9 +241,9 @@ text = "加入房间"
 [node name="LocalIP" type="Label" parent="Window" unique_id=1165476055]
 layout_mode = 0
 offset_left = 48.0
-offset_top = 660.0
+offset_top = 776.0
 offset_right = 1150.0
-offset_bottom = 760.0
+offset_bottom = 876.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 24
 

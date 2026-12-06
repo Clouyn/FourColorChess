@@ -63,7 +63,7 @@ func _setup() -> void:
 	_mat_attack = MAT_ATTACK
 	_setup_environment()
 	_setup_pools()
-	if _is_mobile_renderer:
+	if _is_mobile_renderer or _is_compatibility_renderer:
 		camera.call("set_distance", 1.03)
 
 
@@ -88,44 +88,37 @@ func _setup_environment() -> void:
 		env.ssao_light_affect = 0.05
 
 
-## Web/Compatibility 没有可靠的天光和地面着色，地面改用不受光照的
-## 米色 shader，避免被灯光打成死白，同时保留桌面端的柔和底色。
+## Web/Compatibility 没有可靠的天光背景，地面铺满整个画面并改成不受光的
+## 暖米色，配合桌面端同方向的柔光，避免 Web 端被灯光打成死白。
 func _setup_compatibility_environment(env: Environment) -> void:
 	env.ssao_enabled = false
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.960, 0.910, 0.830)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.72, 0.80, 0.95)
-	env.ambient_light_energy = 1.0
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.15
-	env.glow_intensity = 0.14
-	env.adjustment_saturation = 0.85
-	env.adjustment_contrast = 0.98
-	env.adjustment_brightness = 1.20
+	env.ambient_light_color = Color(1.0, 0.96, 0.90)
+	env.ambient_light_energy = 0.8
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.9
+	env.glow_enabled = false
+	env.adjustment_saturation = 0.9
+	env.adjustment_contrast = 1.0
+	env.adjustment_brightness = 1.0
 
-	# Compatibility 的地面会被灯光打成死白，改用不受光照的暖米色 shader，
-	# 并降低直射光，保留桌面端柔和的明暗关系。
-	for light_name in ["Sun", "Fill", "Fill2", "Rim"]:
-		var light := get_node_or_null(light_name) as Light3D
-		if light != null:
-			light.light_energy *= 0.25
+	# Compatibility 的直射光偏硬，稍微降低强度并加暖，
+	# 保留桌面端柔和的明暗关系和木纹细节。
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun != null:
+		sun.light_color = Color(1.0, 0.90, 0.80)
+		sun.light_energy = 0.85
 
+	# Compatibility 的天空背景不可靠，用放大的不受光地面铺满背景。
 	var ground := get_node_or_null("Ground") as MeshInstance3D
 	if ground != null:
-		var shader := Shader.new()
-		shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled;
-
-uniform vec3 ground_color : source_color = vec3(1.0, 0.88, 0.73);
-
-void fragment() {
-	ALBEDO = ground_color;
-}
-"""
-		var ground_mat := ShaderMaterial.new()
-		ground_mat.shader = shader
+		if ground.mesh is PlaneMesh:
+			(ground.mesh as PlaneMesh).size = Vector2(40.0, 40.0)
+		var ground_mat := StandardMaterial3D.new()
+		ground_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ground_mat.albedo_color = Color(0.98, 0.94, 0.89)
 		ground.material_override = ground_mat
 	_add_compatibility_board_shadow()
 
@@ -183,6 +176,9 @@ func _setup_pools() -> void:
 		shadow.mesh = _shadow_mesh
 		shadow.material_override = _shadow_material
 		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _is_compatibility_renderer:
+			# Compatibility 不渲染桌面端那样的软阴影，用稍大的伪阴影补上。
+			shadow.scale = Vector3(1.4, 1.4, 1.4)
 		shadow.visible = false
 		shadows_root.add_child(shadow)
 		_shadow_pool.append(shadow)
@@ -244,7 +240,7 @@ func sync_pieces(board: Array) -> void:
 
 
 func _assign_shadow(index: int) -> void:
-	if not _is_mobile_renderer:
+	if not _is_mobile_renderer and not _is_compatibility_renderer:
 		return
 	for shadow in _shadow_pool:
 		if shadow.visible:
@@ -256,7 +252,11 @@ func _assign_shadow(index: int) -> void:
 
 
 func _shadow_position(index: int) -> Vector3:
-	return grid_to_world(index) + Vector3(0.0, 0.0007, 0.0)
+	var base := grid_to_world(index)
+	if _is_compatibility_renderer:
+		# 伪阴影稍微朝画面左下偏移，模拟桌面端阳光投下的软阴影。
+		return base + Vector3(-0.009, 0.003, 0.009)
+	return base + Vector3(0.0, 0.0007, 0.0)
 
 
 func _clear_shadows() -> void:

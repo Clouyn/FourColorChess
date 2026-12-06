@@ -139,16 +139,16 @@ layout_mode = 0
 offset_left = 56.0
 offset_top = 408.0
 offset_right = 308.0
-offset_bottom = 478.0
+offset_bottom = 488.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 50
 text = "人机对战"
 
 [node name="AIOpen" type="TextureButton" parent="Window" unique_id=614723925]
 layout_mode = 0
-offset_left = 300.0
+offset_left = 320.0
 offset_top = 400.0
-offset_right = 396.0
+offset_right = 416.0
 offset_bottom = 496.0
 texture_normal = ExtResource("5_8jbf6")
 ignore_texture_size = true
@@ -156,7 +156,7 @@ stretch_mode = 0
 
 [node name="Difficulty" type="Button" parent="Window" unique_id=905290891]
 layout_mode = 0
-offset_left = 464.0
+offset_left = 504.0
 offset_top = 392.0
 offset_right = 896.0
 offset_bottom = 512.0

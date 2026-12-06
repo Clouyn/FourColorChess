@@ -96,7 +96,7 @@ offset_bottom = 448.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
 theme_override_font_sizes/normal_font_size = 60
 bbcode_enabled = true
-text = "[url=https://www.bilibili.com/opus/1054942863866986534/]基础规则&介绍[/url]"
+text = "[url=https://www.bilibili.com/opus/1278333016380276745/]基础规则&介绍[/url]"
 
 [node name="Webpage3" type="RichTextLabel" parent="Window" unique_id=1980863267]
 layout_mode = 0
