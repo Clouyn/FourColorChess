@@ -1,9 +1,13 @@
 extends "res://script/ui/ui_animation.gd"
 
-## 局域网联机大厅：创建/加入房间、选择 2/4 人模式、查看玩家颜色与连接状态。
-## UI 节点全部放在 online_lobby.tscn 中，方便在编辑器里直接调整位置和样式。
+## 模块：局域网联机大厅。
+## 负责创建/加入房间、选择双人 / 四人 / 大乱斗模式，并展示同房玩家。
+## 模式与容量由 NetGame 统一维护；本脚本只做界面选择和显示。
 
-var _mode: String = "pair"
+const Rules = preload("res://script/core/rules.gd")
+const Record = preload("res://script/core/record.gd")
+
+var _mode: String = Rules.MODE_PAIR
 var _mode_group: ButtonGroup
 
 @onready var _window: Panel = $Window
@@ -19,6 +23,7 @@ var _mode_group: ButtonGroup
 @onready var _start_button: Button = $Window/StartGame
 @onready var _pair_button: Button = $Window/PairMode
 @onready var _four_button: Button = $Window/FourPersonMode
+@onready var _brawl_button: Button = $Window/BrawlMode
 @onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
 
 
@@ -33,10 +38,9 @@ func _ready() -> void:
 	nodes_ready_animation(Vector2(0, viewport_size.y / 2), 0.8, 0.02, _window)
 
 	_mode_group = ButtonGroup.new()
-	_pair_button.toggle_mode = true
-	_four_button.toggle_mode = true
-	_pair_button.button_group = _mode_group
-	_four_button.button_group = _mode_group
+	for button in [_pair_button, _four_button, _brawl_button]:
+		button.toggle_mode = true
+		button.button_group = _mode_group
 
 	net_game.players_changed.connect(_refresh)
 	net_game.connected_ok.connect(_on_connected)
@@ -55,20 +59,28 @@ func _on_four_mode() -> void:
 	_set_mode("four")
 
 
+func _on_brawl_mode() -> void:
+	_set_mode("brawl")
+
+
 func _set_mode(new_mode: String) -> void:
 	if net_game.is_online:
 		return
-	_mode = "four" if new_mode == "four" else "pair"
+	_mode = Rules.normalize_mode(new_mode)
+	_sync_mode_buttons()
 	_mode_title.text = _mode_text()
-	_pair_button.button_pressed = _mode == "pair"
-	_four_button.button_pressed = _mode == "four"
+
+
+## 三个模式按钮共用同一个 ButtonGroup，刷新按下状态。
+func _sync_mode_buttons() -> void:
+	_pair_button.button_pressed = _mode == Rules.MODE_PAIR
+	_four_button.button_pressed = _mode == Rules.MODE_FOUR
+	_brawl_button.button_pressed = _mode == Rules.MODE_BRAWL
 
 
 func _mode_text() -> String:
-	return "游戏模式：%s（%d 人）" % [
-		"四人模式" if _mode == "four" else "双人模式",
-		4 if _mode == "four" else 2,
-	]
+	var count := 2 if _mode == Rules.MODE_PAIR else 4
+	return "游戏模式：%s（%d 人）" % [Record.mode_text(_mode), count]
 
 
 func _on_host() -> void:
@@ -141,14 +153,14 @@ func _refresh() -> void:
 	var server: bool = net_game.is_server
 	var full: bool = net_game.online_count() >= net_game.capacity()
 	if online:
-		_mode = "four" if net_game.mode == "four" else "pair"
+		_mode = Rules.normalize_mode(net_game.mode)
 	_mode_title.text = _mode_text()
 
-	# 未联机时两个模式按钮都可点击，仅用按下状态表示当前选择。
+	# 未联机时三个模式按钮都可点击，仅用按下状态表示当前选择。
 	_pair_button.disabled = online
 	_four_button.disabled = online
-	_pair_button.button_pressed = _mode == "pair"
-	_four_button.button_pressed = _mode == "four"
+	_brawl_button.disabled = online
+	_sync_mode_buttons()
 	_name_edit.editable = not online
 	_ip_edit.editable = not online
 	_port_edit.editable = not online

@@ -44,6 +44,14 @@ func _place(x: int, y: int, value: String) -> void:
 
 # ---------------------------------------------------------------- 开局布局
 
+func test_normalize_mode() -> void:
+	assert_eq(Rules.normalize_mode("pair"), "pair")
+	assert_eq(Rules.normalize_mode("four"), "four")
+	assert_eq(Rules.normalize_mode("BRAWL"), "brawl")
+	assert_eq(Rules.normalize_mode(""), "pair")
+	assert_eq(Rules.normalize_mode("unknown"), "pair")
+
+
 func test_initial_board_layout() -> void:
 	assert_eq(r.board.size(), 49)
 	assert_eq(_count("R"), 5, "红棋数量")

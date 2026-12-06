@@ -1,7 +1,7 @@
 class_name FourColorRules
 extends RefCounted
 
-## 四色棋规则引擎（纯逻辑，不依赖场景 / 渲染，可直接在编辑器内单元测试）。
+## 模块：四色棋规则引擎（纯逻辑，不依赖场景 / 渲染，可直接在编辑器内单元测试）。
 ##
 ## 棋盘是 7x7 内部网格，索引 index = y * SIZE + x。
 ## 格子取值：
@@ -62,6 +62,14 @@ func _init(initial_mode: String = MODE_PAIR) -> void:
 
 # ---------------------------------------------------------------- 坐标 / 静态工具
 
+## 把外部传入的模式字符串统一成 "pair" / "four" / "brawl"。
+static func normalize_mode(value: String) -> String:
+	var normalized := value.strip_edges().to_lower()
+	if normalized == MODE_FOUR or normalized == MODE_BRAWL:
+		return normalized
+	return MODE_PAIR
+
+
 static func index_of(x: int, y: int) -> int:
 	return y * SIZE + x
 
@@ -106,12 +114,7 @@ static func make_initial_board() -> Array:
 # ---------------------------------------------------------------- 开局 / 克隆
 
 func new_game(game_mode: String = MODE_PAIR) -> void:
-	if game_mode == MODE_BRAWL:
-		mode = MODE_BRAWL
-	elif game_mode == MODE_FOUR:
-		mode = MODE_FOUR
-	else:
-		mode = MODE_PAIR
+	mode = normalize_mode(game_mode)
 	if mode == MODE_PAIR:
 		players = [["R", "G"], ["B", "Y"]]
 	else:

@@ -1,7 +1,7 @@
 class_name FourColorRecord
 extends RefCounted
 
-## 四色棋棋谱：序列化 / 解析 / 重放。
+## 模块：四色棋棋谱序列化 / 解析 / 重放。
 ##
 ## 文件格式（.4cc，UTF-8 纯文本；旧 .txt 同内容可导入）：
 ##   # 四色棋棋谱

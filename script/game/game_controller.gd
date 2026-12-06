@@ -1,7 +1,8 @@
 extends Node
 
-## 对局控制：选子、走/跳/攻、回合、AI 接管、残局启动、状态与保存入口。
-## 不负责 3D 场景搭建、复盘或对话框实现。
+## 模块：单局对局控制。
+## 负责选子、走/跳/攻、回合、AI 接管、联机动作转发、残局启动、状态与保存入口。
+## 不负责 3D 场景搭建、复盘、网络房间、对话框等外围模块。
 
 const Rules = preload("res://script/core/rules.gd")
 const Record = preload("res://script/core/record.gd")
@@ -52,15 +53,13 @@ func setup(view, hud, runner, dialogs) -> void:
 
 ## 开始一局新棋（模式 / AI 设置取自 Global）。
 func start_normal() -> void:
-	var mode := str(Global.game_mode)
-	if mode != Rules.MODE_FOUR and mode != Rules.MODE_BRAWL:
-		mode = Rules.MODE_PAIR
+	var mode := Rules.normalize_mode(str(Global.game_mode))
 	net_online = net_game.is_online
 	use_ai = Global.is_ai_open and not net_online
 	ai_level = clampi(Global.ai_level, 1, Global.DIFFICULTY.size())
 	rules = Rules.new(mode)
 	if net_online:
-		mode_label = "联机·" + ("四人模式" if mode == "four" else "双人模式")
+		mode_label = "联机·" + Record.mode_text(mode)
 	else:
 		mode_label = _make_mode_label(mode, use_ai, ai_level)
 	_enter_game()
@@ -69,9 +68,7 @@ func start_normal() -> void:
 ## 从残局数据开始对局：重放（如需要）、校验局面、读取菜单 AI 设置并进入。
 ## 残局数据由残局面板提供；失败时统一提示并回到正常开局。
 func start_endgame(data: Dictionary) -> void:
-	var mode := str(data.get("mode", "pair"))
-	if mode != Rules.MODE_FOUR and mode != Rules.MODE_BRAWL:
-		mode = Rules.MODE_PAIR
+	var mode := Rules.normalize_mode(str(data.get("mode", Rules.MODE_PAIR)))
 	var state = data.get("state", null)
 	if state == null:
 		state = Rules.new(mode)
@@ -120,7 +117,7 @@ func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int
 
 
 func _make_mode_label(mode: String, ai: bool, level: int) -> String:
-	var text := "大乱斗模式" if mode == "brawl" else ("四人模式" if mode == "four" else "双人模式")
+	var text := Record.mode_text(mode)
 	if ai:
 		var idx := clampi(level, 1, Global.DIFFICULTY.size())
 		text += "·人机%s" % str(Global.DIFFICULTY[idx]["name"])
@@ -283,6 +280,10 @@ func _on_net_state(state: Dictionary) -> void:
 	rules.move_count = int(state.get("move_count", rules.move_count))
 	rules.turns_without_capture = int(
 		state.get("turns_without_capture", rules.turns_without_capture))
+	if state.has("captures_by_player"):
+		var captures = state["captures_by_player"]
+		if captures is Array:
+			rules.captures_by_player = (captures as Array).duplicate()
 	var action: Dictionary = state.get("action", {})
 	_reset_selection()
 	if not action.is_empty():

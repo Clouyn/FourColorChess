@@ -72,9 +72,7 @@ func goto(target_ply: int) -> void:
 
 
 func _rule_mode(value: String) -> String:
-	if value == "four" or value == "brawl":
-		return value
-	return "pair"
+	return Rules.normalize_mode(value)
 
 
 func _status_text() -> String:

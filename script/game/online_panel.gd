@@ -1,7 +1,10 @@
 extends PanelContainer
 
-## 联机对局右侧面板：玩家名单、聊天记录与输入框。
+## 模块：联机对局右侧面板。
+## 显示玩家名单、连接状态、聊天记录与输入框；不参与规则或网络连接管理。
 ## 所有 UI 节点都在 board3d.tscn 的 UI/OnlinePanel 下。
+
+const Record = preload("res://script/core/record.gd")
 
 var _server_lost: bool = false
 
@@ -38,7 +41,7 @@ func _refresh_players() -> void:
 	_status_label.text = "在线 %d / %d　模式：%s" % [
 		count,
 		net_game.capacity(),
-		"四人" if net_game.mode == "four" else "双人",
+		Record.mode_text(net_game.mode),
 	]
 
 

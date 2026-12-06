@@ -1,8 +1,10 @@
 class_name FourColorNetGame
 extends Node
 
-## 局域网联机：WebSocket 直连，房主权威。
-## 负责玩家名单、颜色、连接状态、聊天和局面同步；规则判定仍在 GameController。
+## 模块：局域网联机房间。
+## 负责 WebSocket 连接、玩家名单/颜色、聊天，以及房主权威的局面同步。
+## 规则判定仍由 GameController 负责；本模块只传状态，不决定胜负。
+## 支持双人（2 人）、四人（4 人）和大乱斗（4 人）三种模式。
 
 signal players_changed
 signal chat_received(sender: String, color: String, text: String)
@@ -12,12 +14,14 @@ signal server_lost
 signal action_requested(action: Dictionary, sender_id: int)
 signal state_received(state: Dictionary)
 
-const DEFAULT_PORT := 8080
-const PAIR_CAPACITY := 2
-const FOUR_CAPACITY := 4
+const Rules = preload("res://script/core/rules.gd")
+
+const CAPACITY := {"pair": 2, "four": 4, "brawl": 4}
+const FOUR_COLORS := ["#c0392b", "#2e8b57", "#2f5fa8", "#b8860b"]
 const COLORS := {
 	"pair": ["#c0392b", "#2f5fa8"],
-	"four": ["#c0392b", "#2e8b57", "#2f5fa8", "#b8860b"],
+	"four": FOUR_COLORS,
+	"brawl": FOUR_COLORS,
 }
 
 var peer: WebSocketMultiplayerPeer = null
@@ -46,11 +50,11 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------- 查询
 
 func capacity() -> int:
-	return FOUR_CAPACITY if mode == "four" else PAIR_CAPACITY
+	return int(CAPACITY.get(Rules.normalize_mode(mode), CAPACITY["pair"]))
 
 
 func color_for_index(index: int) -> String:
-	var colors: Array = COLORS.get(mode, COLORS["pair"])
+	var colors: Array = COLORS.get(Rules.normalize_mode(mode), COLORS["pair"])
 	if index < 0 or index >= colors.size():
 		return "#8b5a2b"
 	return str(colors[index])
@@ -102,7 +106,7 @@ func _next_free_index() -> int:
 
 func host_game(game_mode: String, player_name: String, port: int) -> int:
 	_close_peer()
-	mode = "four" if game_mode == "four" else "pair"
+	mode = Rules.normalize_mode(game_mode)
 	local_name = player_name.strip_edges()
 	if local_name.is_empty():
 		local_name = "房主"
@@ -128,7 +132,8 @@ func host_game(game_mode: String, player_name: String, port: int) -> int:
 
 func join_game(ip: String, port: int, player_name: String) -> int:
 	_close_peer()
-	mode = "pair"
+	# 加入前不知道房主模式，先用双人；连接后由 sync_players 覆盖。
+	mode = Rules.MODE_PAIR
 	local_name = player_name.strip_edges()
 	if local_name.is_empty():
 		local_name = "玩家"
@@ -243,7 +248,7 @@ func _on_server_disconnected() -> void:
 
 @rpc("authority")
 func sync_players(new_mode: String, data: Array) -> void:
-	mode = "four" if new_mode == "four" else "pair"
+	mode = Rules.normalize_mode(new_mode)
 	players = data
 	_refresh_local_index()
 	players_changed.emit()
@@ -278,7 +283,7 @@ func start_game() -> void:
 
 @rpc("authority")
 func start_game_rpc(new_mode: String) -> void:
-	mode = "four" if new_mode == "four" else "pair"
+	mode = Rules.normalize_mode(new_mode)
 	_begin_game()
 
 
@@ -316,6 +321,8 @@ func broadcast_state(rules, action: Dictionary) -> void:
 		"current_player": rules.current_player,
 		"move_count": rules.move_count,
 		"turns_without_capture": rules.turns_without_capture,
+		# 大乱斗按吃子数决胜，客户端必须同步这份计数。
+		"captures_by_player": rules.captures_by_player.duplicate(),
 		"action": action.duplicate(true) if not action.is_empty() else {},
 	}
 	apply_state.rpc(state)
