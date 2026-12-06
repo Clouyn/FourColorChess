@@ -69,9 +69,9 @@ text = "游戏模式：双人模式"
 
 [node name="PairMode" type="Button" parent="Window" unique_id=72637183]
 layout_mode = 0
-offset_left = 552.0
+offset_left = 520.0
 offset_top = 208.0
-offset_right = 848.0
+offset_right = 768.0
 offset_bottom = 328.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
@@ -87,9 +87,9 @@ text = "双人模式"
 
 [node name="FourPersonMode" type="Button" parent="Window" unique_id=1750652828]
 layout_mode = 0
-offset_left = 880.0
+offset_left = 792.0
 offset_top = 208.0
-offset_right = 1176.0
+offset_right = 1040.0
 offset_bottom = 328.0
 theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
 theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
@@ -103,17 +103,36 @@ theme_override_styles/hover = ExtResource("3_press")
 theme_override_styles/focus = ExtResource("3_press")
 text = "四人模式"
 
+[node name="BrawlMode" type="Button" parent="Window" unique_id=315530075]
+layout_mode = 0
+offset_left = 1064.0
+offset_top = 208.0
+offset_right = 1332.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "大乱斗模式"
+
 [node name="ModeDesc" type="RichTextLabel" parent="Window" unique_id=335632992]
 layout_mode = 0
-offset_left = 1216.0
+offset_left = 1356.0
 offset_top = 208.0
 offset_right = 1792.0
-offset_bottom = 360.0
+offset_bottom = 392.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 32
-text = "双人：红绿 vs 蓝黄，双方轮流行动
-四人：各自为战 
-按红→绿→蓝→黄 轮流行动"
+theme_override_font_sizes/normal_font_size = 28
+text = "双人：红绿 vs 蓝黄
+四人：各自为战
+大乱斗：100步吃子最多
+按红→绿→蓝→黄"
 
 [node name="IsAIOpen" type="RichTextLabel" parent="Window" unique_id=932204537]
 layout_mode = 0
@@ -266,6 +285,7 @@ text = "局域网联机"
 [connection signal="button_up" from="Window/Back" to="." method="_on_back"]
 [connection signal="button_up" from="Window/PairMode" to="." method="_on_pair_mode"]
 [connection signal="button_up" from="Window/FourPersonMode" to="." method="_on_four_person_mode"]
+[connection signal="button_up" from="Window/BrawlMode" to="." method="_on_brawl_mode"]
 [connection signal="button_up" from="Window/AIOpen" to="." method="_on_ai_open"]
 [connection signal="button_up" from="Window/Difficulty" to="." method="_on_difficulty"]
 [connection signal="button_up" from="Window/EndgameMode" to="." method="_on_endgame_mode"]

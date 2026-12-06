@@ -21,6 +21,9 @@ const EMPTY := ""
 const BLOCK := "X"
 const MODE_PAIR := "pair"
 const MODE_FOUR := "four"
+const MODE_BRAWL := "brawl"
+## 大乱斗固定步数（每次行动算一步）。
+const BRAWL_LIMIT := 100
 
 const DIRECTIONS := [
 	Vector2i(0, -1),
@@ -33,14 +36,18 @@ const DIRECTIONS := [
 
 ## 扁平棋盘，长度 SIZE * SIZE。
 var board: Array = []
-## "pair" = 红绿 vs 蓝黄；"four" = 红/绿/蓝/黄 各自为战。
+## "pair" = 红绿 vs 蓝黄；"four" = 红/绿/蓝/黄 各自为战；
+## "brawl" = 大乱斗，四人规则 + 100 步吃子数决胜。
 var mode: String = MODE_PAIR
-## 每位玩家控制的颜色：pair -> [["R","G"], ["B","Y"]]；four -> [["R"],["G"],["B"],["Y"]]。
+## 每位玩家控制的颜色：pair -> [["R","G"], ["B","Y"]]；
+## four / brawl -> [["R"],["G"],["B"],["Y"]]。
 var players: Array = []
 ## 当前行动玩家在 players 中的下标。
 var current_player: int = 0
 ## 已执行行动数。
 var move_count: int = 0
+## 每位玩家累计吃掉的棋子数（大乱斗按此判定胜负）。
+var captures_by_player: Array = []
 ## 距离上次吃子的行动数（用于将来的“僵局”判定）。
 var turns_without_capture: int = 0
 
@@ -99,15 +106,23 @@ static func make_initial_board() -> Array:
 # ---------------------------------------------------------------- 开局 / 克隆
 
 func new_game(game_mode: String = MODE_PAIR) -> void:
-	mode = MODE_FOUR if game_mode == MODE_FOUR else MODE_PAIR
-	if mode == MODE_FOUR:
-		players = [["R"], ["G"], ["B"], ["Y"]]
+	if game_mode == MODE_BRAWL:
+		mode = MODE_BRAWL
+	elif game_mode == MODE_FOUR:
+		mode = MODE_FOUR
 	else:
+		mode = MODE_PAIR
+	if mode == MODE_PAIR:
 		players = [["R", "G"], ["B", "Y"]]
+	else:
+		players = [["R"], ["G"], ["B"], ["Y"]]
 	board = make_initial_board()
 	current_player = 0
 	move_count = 0
 	turns_without_capture = 0
+	captures_by_player.clear()
+	for _p in players.size():
+		captures_by_player.append(0)
 	_history.clear()
 	_forced_draw = false
 
@@ -119,6 +134,7 @@ func clone():
 	copy.players = players.duplicate(true)
 	copy.current_player = current_player
 	copy.move_count = move_count
+	copy.captures_by_player = captures_by_player.duplicate()
 	copy.turns_without_capture = turns_without_capture
 	copy._history = _history.duplicate(true)
 	copy._forced_draw = _forced_draw
@@ -153,10 +169,12 @@ func count_color(color: String) -> int:
 	return total
 
 
-## 玩家“所有颜色都 <= 1”即被淘汰。
+## 规则 2.0：双人模式每个颜色都 < 3（即 ≤2）时淘汰；
+## 四人 / 大乱斗每个颜色都 < 2（即 ≤1）时淘汰。
 func is_eliminated(player_index: int) -> bool:
+	var threshold := 3 if mode == MODE_PAIR else 2
 	for color in players[player_index]:
-		if count_color(color) > 1:
+		if count_color(color) >= threshold:
 			return false
 	return true
 
@@ -169,24 +187,77 @@ func active_players() -> Array:
 	return alive
 
 
-## 结果：仅剩一位玩家时该玩家获胜；全员淘汰为平局。
+## 每位玩家在棋盘上还剩多少枚棋子（重复局面判定用）。
+func board_counts_by_player() -> Array:
+	var counts: Array = []
+	for p in range(players.size()):
+		var total := 0
+		for color in players[p]:
+			total += count_color(color)
+		counts.append(total)
+	return counts
+
+
+## 重复局面：棋盘上棋子数最多的一方获胜；并列则平局。
+func _repetition_result() -> Dictionary:
+	var counts := board_counts_by_player()
+	var best := -1
+	var leaders: Array = []
+	for p in range(counts.size()):
+		var value := int(counts[p])
+		if value > best:
+			best = value
+			leaders = [p]
+		elif value == best:
+			leaders.append(p)
+	var winner := int(leaders[0]) if leaders.size() == 1 else -1
+	return {
+		"over": true,
+		"winner": winner,
+		"draw": winner < 0,
+		"reason": "repetition",
+		"active": active_players(),
+		"board_counts": counts,
+	}
+
+
+## 大乱斗：100 步后吃子数最多的玩家获胜；并列则平局。
+func _capture_limit_result() -> Dictionary:
+	var best := -1
+	var leaders: Array = []
+	for p in range(captures_by_player.size()):
+		var value := int(captures_by_player[p])
+		if value > best:
+			best = value
+			leaders = [p]
+		elif value == best:
+			leaders.append(p)
+	var winner := int(leaders[0]) if leaders.size() == 1 else -1
+	return {
+		"over": true,
+		"winner": winner,
+		"draw": winner < 0,
+		"reason": "capture_limit",
+		"active": active_players(),
+		"captures": captures_by_player.duplicate(),
+	}
+
+
+## 结果：淘汰到最后一人、重复局面或大乱斗满 100 步时结束。
 func check_result() -> Dictionary:
 	if _forced_draw:
-		return {
-			"over": true,
-			"winner": -1,
-			"draw": true,
-			"reason": "repetition",
-			"active": active_players(),
-		}
+		return _repetition_result()
 	var alive := active_players()
 	if alive.size() <= 1:
 		return {
 			"over": true,
 			"winner": int(alive[0]) if alive.size() == 1 else -1,
 			"draw": alive.is_empty(),
+			"reason": "elimination",
 			"active": alive,
 		}
+	if mode == MODE_BRAWL and move_count >= BRAWL_LIMIT:
+		return _capture_limit_result()
 	return {"over": false, "winner": -1, "draw": false, "active": alive}
 
 
@@ -194,7 +265,7 @@ func is_game_over() -> bool:
 	return check_result()["over"]
 
 
-## 由对局控制层判定“重复局面”后调用；之后 check_result 返回平局。
+## 由对局控制层判定“重复局面”后调用；之后 check_result 按场上棋子数判定胜者。
 func force_draw() -> void:
 	_forced_draw = true
 
@@ -304,6 +375,7 @@ func apply(action: Dictionary, validate: bool = true) -> Dictionary:
 		"moving": moving,
 		"target": target,
 		"current_player": current_player,
+		"captures_by_player": captures_by_player.duplicate(),
 		"turns_without_capture": turns_without_capture,
 	})
 
@@ -311,6 +383,7 @@ func apply(action: Dictionary, validate: bool = true) -> Dictionary:
 	board[from_index] = EMPTY
 	if type == "attack":
 		turns_without_capture = 0
+		captures_by_player[current_player] = int(captures_by_player[current_player]) + 1
 	else:
 		turns_without_capture += 1
 	move_count += 1
@@ -330,6 +403,8 @@ func undo_last() -> bool:
 	board[int(last["from"])] = last["moving"]
 	board[int(last["to"])] = last["target"]
 	current_player = int(last["current_player"])
+	if last.has("captures_by_player"):
+		captures_by_player = (last["captures_by_player"] as Array).duplicate()
 	turns_without_capture = int(last["turns_without_capture"])
 	move_count -= 1
 	return true

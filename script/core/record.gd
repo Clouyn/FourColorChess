@@ -70,7 +70,11 @@ static func short_text(move: Dictionary) -> String:
 
 
 static func mode_text(mode: String) -> String:
-	return "四人模式" if mode == "four" else "双人模式"
+	if mode == "four":
+		return "四人模式"
+	if mode == "brawl":
+		return "大乱斗模式"
+	return "双人模式"
 
 
 static func result_text(label: String) -> String:
@@ -94,7 +98,7 @@ static func result_label(rules) -> String:
 	var winner := int(result.get("winner", -1))
 	if winner < 0:
 		return "draw"
-	if rules.mode == "four":
+	if rules.mode == "four" or rules.mode == "brawl":
 		return str(rules.players[winner][0])
 	return "RG" if winner == 0 else "BY"
 
@@ -227,8 +231,10 @@ static func parse(text: String) -> Dictionary:
 		mode = "pair"
 	elif mode == "四人":
 		mode = "four"
-	if mode != "pair" and mode != "four":
-		return _fail("mode 必须是 pair 或 four（当前：%s）" % mode, mode)
+	elif mode == "大乱斗":
+		mode = "brawl"
+	if mode != "pair" and mode != "four" and mode != "brawl":
+		return _fail("mode 必须是 pair、four 或 brawl（当前：%s）" % mode, mode)
 
 	if meta.has("moves") and str(meta["moves"]).is_valid_int():
 		meta["moves"] = int(meta["moves"])
@@ -274,6 +280,9 @@ static func apply_move(state, move: Dictionary) -> Dictionary:
 	var move_no := int(move.get("index", 0))
 	if move_no <= 0:
 		move_no = int(move.get("line", 0))
+
+	if bool(state.check_result().get("over", false)):
+		return {"ok": false, "error": "第 %d 手：对局已经结束" % move_no}
 
 	# 极少数玩家无合法着法时，规则里会跳过该玩家；这里保持一致。
 	var guard := 0

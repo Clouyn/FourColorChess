@@ -8,6 +8,7 @@ const Record = preload("res://script/core/record.gd")
 @onready var mode_title: RichTextLabel = $Window/ModeTitle
 @onready var pair_mode: Button = $Window/PairMode
 @onready var four_mode: Button = $Window/FourPersonMode
+@onready var brawl_mode: Button = $Window/BrawlMode
 @onready var ai_open: TextureButton = $Window/AIOpen
 @onready var difficulty: Button = $Window/Difficulty
 
@@ -51,6 +52,7 @@ func _apply_selected_endgame() -> void:
 func _set_mode_buttons_disabled(value: bool) -> void:
 	pair_mode.disabled = value
 	four_mode.disabled = value
+	brawl_mode.disabled = value
 
 
 func _on_back() -> void:
@@ -70,6 +72,13 @@ func _on_four_person_mode() -> void:
 		return
 	Global.game_mode = "four"
 	mode_title.text = "游戏模式：四人模式"
+
+
+func _on_brawl_mode() -> void:
+	if not Global.endgame_start.is_empty():
+		return
+	Global.game_mode = "brawl"
+	mode_title.text = "游戏模式：大乱斗"
 
 
 func _on_ai_open() -> void:

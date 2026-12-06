@@ -46,7 +46,7 @@ func start(record: Dictionary) -> void:
 	moves = record.get("moves", [])
 	meta = record.get("meta", {})
 	mode = str(record.get("mode", "pair"))
-	rules = Rules.new("four" if mode == "four" else "pair")
+	rules = Rules.new(_rule_mode(mode))
 	_view.sync_pieces(rules.board)
 	_hud.set_replay_mode()
 	_panel.populate(moves)
@@ -57,7 +57,7 @@ func goto(target_ply: int) -> void:
 	if not active:
 		return
 	target_ply = clampi(target_ply, 0, moves.size())
-	var state = Rules.new("four" if mode == "four" else "pair")
+	var state = Rules.new(_rule_mode(mode))
 	for i in range(target_ply):
 		var result: Dictionary = Record.apply_move(state, moves[i])
 		if not bool(result.get("ok", false)):
@@ -69,6 +69,12 @@ func goto(target_ply: int) -> void:
 	var over := bool(rules.check_result().get("over", false))
 	_hud.set_status(_status_text())
 	_panel.update_ply(ply, moves.size(), moves, over)
+
+
+func _rule_mode(value: String) -> String:
+	if value == "four" or value == "brawl":
+		return value
+	return "pair"
 
 
 func _status_text() -> String:

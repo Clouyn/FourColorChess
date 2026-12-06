@@ -43,14 +43,16 @@ static func _make_state(cells: Dictionary):
 	return state
 
 
-## 第 1 步：走。中央红子只教“走到相邻空格”，另外放两枚红/两枚蓝避免被判定出局。
+## 第 1 步：走。中央红子只教“走到相邻空格”，双方各放三枚同色棋子避免被判定出局。
 static func _move_stage() -> Dictionary:
 	var focus := Rules.index_of(3, 3)
 	var cells := {
 		focus: "R",
 		Rules.index_of(1, 5): "R",
+		Rules.index_of(0, 5): "R",
 		Rules.index_of(1, 1): "B",
 		Rules.index_of(5, 1): "B",
+		Rules.index_of(6, 1): "B",
 	}
 	return {
 		"state": _make_state(cells),
@@ -68,6 +70,7 @@ static func _jump_stage() -> Dictionary:
 	var cells := {
 		focus: "R",
 		Rules.index_of(5, 5): "R",
+		Rules.index_of(4, 4): "R",
 		Rules.index_of(1, 0): "B",
 		Rules.index_of(0, 1): "B",
 		Rules.index_of(2, 1): "B",
@@ -89,6 +92,7 @@ static func _attack_stage() -> Dictionary:
 	var cells := {
 		focus: "R",
 		Rules.index_of(2, 1): "R",
+		Rules.index_of(5, 5): "R",
 		Rules.index_of(3, 1): "B",
 		Rules.index_of(0, 1): "B",
 		Rules.index_of(1, 0): "B",
@@ -105,13 +109,15 @@ static func _attack_stage() -> Dictionary:
 	}
 
 
-## 第 4 步：小残局。蓝黄方只剩 2 蓝 1 黄，吃掉一枚蓝子整方出局。
+## 第 4 步：小残局。蓝黄方只剩 3 蓝 1 黄，吃掉一枚蓝子后每色都不足 3 枚，整方出局。
 static func _endgame_stage() -> Dictionary:
 	var focus := Rules.index_of(1, 0)
 	var cells := {
 		focus: "R",
 		Rules.index_of(2, 0): "R",
+		Rules.index_of(5, 5): "R",
 		Rules.index_of(3, 0): "B",
+		Rules.index_of(3, 1): "B",
 		Rules.index_of(1, 1): "B",
 		Rules.index_of(1, 2): "Y",
 	}
@@ -121,5 +127,5 @@ static func _endgame_stage() -> Dictionary:
 		"expected": "attack",
 		"name": "小残局",
 		"practice": 1,
-		"hint": "第 4 步 · 小残局\n点后方的红子，再点高亮格吃蓝子。\n蓝黄方只剩 1 蓝 1 黄，会被淘汰。\n吃掉这枚蓝子就获胜。",
+		"hint": "第 4 步 · 小残局\n点后方的红子，再点高亮格吃蓝子。\n蓝黄方只剩 3 蓝 1 黄，吃掉一枚蓝子后每色都不足 3 枚，整方出局。\n吃掉这枚蓝子就获胜。",
 	}

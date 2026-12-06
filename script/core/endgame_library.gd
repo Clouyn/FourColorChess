@@ -162,7 +162,8 @@ static func build_state(entry: Dictionary) -> Dictionary:
 
 
 static func entry_label(entry: Dictionary) -> String:
-	var mode_text := "四人" if str(entry.get("mode", "pair")) == "four" else "双人"
+	var mode := str(entry.get("mode", "pair"))
+	var mode_text := "大乱斗" if mode == "brawl" else ("四人" if mode == "four" else "双人")
 	var moves: Array = entry.get("moves", [])
 	var text := "%s  ·  %s  ·  %d 手" % [
 		str(entry.get("title", "残局")), mode_text, moves.size()]
@@ -173,7 +174,8 @@ static func entry_label(entry: Dictionary) -> String:
 
 static func entry_info(entry: Dictionary) -> String:
 	var title := str(entry.get("title", "残局")).replace("[", "[lb]")
-	var mode_text := "四人模式" if str(entry.get("mode", "pair")) == "four" else "双人模式"
+	var mode := str(entry.get("mode", "pair"))
+	var mode_text := "大乱斗模式" if mode == "brawl" else ("四人模式" if mode == "four" else "双人模式")
 	var moves: Array = entry.get("moves", [])
 	var lines: Array = []
 	lines.append("[b]%s[/b]" % title)

@@ -9,6 +9,7 @@ const QUALITY_NAMES := {"low": "低", "medium": "中", "high": "高"}
 ## 对局模式：
 ##   "pair" 双人（红绿 vs 蓝黄）
 ##   "four" 四人（红 / 绿 / 蓝 / 黄 各自为战）
+##   "brawl" 大乱斗（四人 + 100 步吃子数决胜）
 var game_mode: String = "pair"
 
 ## 是否开启人机对战（玩家执玩家 0：双人执红绿，四人执红）。

@@ -9,8 +9,8 @@ const AiEngine = preload("res://script/core/ai_engine.gd")
 
 ## 触摸/鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
 const TAP_MAX_DISTANCE := 20.0
-## 人机模式：同一局面（棋盘 + 当前玩家）出现 5 次即自动平局。
-const REPETITION_DRAW_LIMIT := 5
+## 规则 2.0：同一局面（棋盘 + 当前玩家）出现 3 次即进入重复局面判定。
+const REPETITION_DRAW_LIMIT := 3
 
 ## 成功执行一手棋后发出，供新手教程等观察者判断着法类型。
 signal action_applied(action: Dictionary, result: Dictionary)
@@ -52,7 +52,9 @@ func setup(view, hud, runner, dialogs) -> void:
 
 ## 开始一局新棋（模式 / AI 设置取自 Global）。
 func start_normal() -> void:
-	var mode := "four" if Global.game_mode == "four" else "pair"
+	var mode := str(Global.game_mode)
+	if mode != Rules.MODE_FOUR and mode != Rules.MODE_BRAWL:
+		mode = Rules.MODE_PAIR
 	net_online = net_game.is_online
 	use_ai = Global.is_ai_open and not net_online
 	ai_level = clampi(Global.ai_level, 1, Global.DIFFICULTY.size())
@@ -67,7 +69,9 @@ func start_normal() -> void:
 ## 从残局数据开始对局：重放（如需要）、校验局面、读取菜单 AI 设置并进入。
 ## 残局数据由残局面板提供；失败时统一提示并回到正常开局。
 func start_endgame(data: Dictionary) -> void:
-	var mode := "four" if str(data.get("mode", "pair")) == "four" else "pair"
+	var mode := str(data.get("mode", "pair"))
+	if mode != Rules.MODE_FOUR and mode != Rules.MODE_BRAWL:
+		mode = Rules.MODE_PAIR
 	var state = data.get("state", null)
 	if state == null:
 		state = Rules.new(mode)
@@ -116,7 +120,7 @@ func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int
 
 
 func _make_mode_label(mode: String, ai: bool, level: int) -> String:
-	var text := "四人模式" if mode == "four" else "双人模式"
+	var text := "大乱斗模式" if mode == "brawl" else ("四人模式" if mode == "four" else "双人模式")
 	if ai:
 		var idx := clampi(level, 1, Global.DIFFICULTY.size())
 		text += "·人机%s" % str(Global.DIFFICULTY[idx]["name"])
@@ -356,16 +360,18 @@ func wait_until_idle() -> void:
 
 func _reset_repetition() -> void:
 	_position_counts.clear()
-	if use_ai:
+	if not net_online:
 		_position_counts[_position_key()] = 1
 
 
 func _position_key() -> String:
-	return "%d|%s" % [rules.current_player, str(rules.board)]
+	# 大乱斗的吃子数也是局面的一部分，不能把不同比分的同名棋盘当成重复。
+	return "%s|%d|%s|%s" % [
+		rules.mode, rules.current_player, str(rules.board), str(rules.captures_by_player)]
 
 
 func _track_repetition() -> void:
-	if not use_ai:
+	if net_online:
 		return
 	var key := _position_key()
 	var count := int(_position_counts.get(key, 0)) + 1
@@ -380,15 +386,28 @@ func _update_status() -> void:
 	if bool(result.get("over", false)):
 		game_over = true
 		var winner: int = int(result.get("winner", -1))
+		var reason := str(result.get("reason", ""))
 		if winner >= 0:
 			color_index = winner
-			_hud.set_status("%s 获胜！" % _player_name(winner))
-		elif str(result.get("reason", "")) == "repetition":
+			if reason == "capture_limit":
+				_hud.set_status("大乱斗结束：%s 吃子最多，获胜！" % _player_name(winner))
+			else:
+				_hud.set_status("%s 获胜！" % _player_name(winner))
+		elif reason == "capture_limit":
+			_hud.set_status("大乱斗结束：吃子数相同，平局")
+		elif reason == "repetition":
 			_hud.set_status("平局（重复局面）")
 		else:
 			_hud.set_status("平局")
 	else:
-		_hud.set_status("%s　当前回合：%s" % [mode_label, _player_name(rules.current_player)])
+		if rules.mode == Rules.MODE_BRAWL:
+			var caps: Array = rules.captures_by_player
+			_hud.set_status("大乱斗　%s　吃子 红%d绿%d蓝%d黄%d" % [
+				_player_name(rules.current_player),
+				int(caps[0]), int(caps[1]), int(caps[2]), int(caps[3]),
+			])
+		else:
+			_hud.set_status("%s　当前回合：%s" % [mode_label, _player_name(rules.current_player)])
 	if net_online:
 		_hud.set_status_color(Color(net_game.color_for_index(color_index)))
 	else:
@@ -400,7 +419,7 @@ func _player_name(player_index: int) -> String:
 		var net_name: String = net_game.player_name_for_index(player_index)
 		if not net_name.is_empty():
 			return net_name
-	if rules.mode == "four":
+	if rules.mode == "four" or rules.mode == "brawl":
 		var names := {"R": "红方", "G": "绿方", "B": "蓝方", "Y": "黄方"}
 		return str(names.get(str(rules.players[player_index][0]), "玩家"))
 	return "红绿方" if player_index == 0 else "蓝黄方"

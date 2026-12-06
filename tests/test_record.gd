@@ -68,6 +68,25 @@ func test_round_trip_four() -> void:
 	assert_eq(replayed.current_player, rules.current_player)
 
 
+func test_round_trip_brawl() -> void:
+	var rules = Rules.new("brawl")
+	_apply(rules, 1, 8, "move", 0)    # 红 (2,1)->(2,2)
+	_apply(rules, 13, 12, "move", 1)  # 绿 (7,2)->(6,2)
+
+	var parsed: Dictionary = Record.parse(Record.serialize(rules))
+	assert_true(parsed["ok"], str(parsed.get("error", "")))
+	assert_eq(parsed["mode"], "brawl")
+	assert_eq(parsed["moves"].size(), 2)
+
+	var replayed = Rules.new("brawl")
+	for move in parsed["moves"]:
+		var result: Dictionary = Record.apply_move(replayed, move)
+		assert_true(result["ok"], str(result.get("error", "")))
+	assert_eq(replayed.board, rules.board)
+	assert_eq(replayed.current_player, rules.current_player)
+	assert_eq(replayed.captures_by_player, rules.captures_by_player)
+
+
 func test_parse_compact_and_comments() -> void:
 	# 只有一行、带序号和行尾注释，也应能解析；缺省模式按双人处理。
 	var parsed: Dictionary = Record.parse("1. 21RM22  # 红 (2,1)→(2,2) 走\n")
@@ -109,13 +128,21 @@ func test_result_labels() -> void:
 	var rules = Rules.new("pair")
 	assert_eq(Record.result_label(rules), "ongoing")
 
-	# 红绿方 R=2 存活，蓝黄方 B=1、Y=0 被淘汰 -> 红绿方胜
+	# 红绿方 R=3 存活，蓝黄方 B=1、Y=0 被淘汰 -> 红绿方胜
 	for i in range(rules.board.size()):
 		rules.board[i] = ""
 	rules.board[1] = "R"
 	rules.board[2] = "R"
-	rules.board[3] = "B"
+	rules.board[3] = "R"
+	rules.board[4] = "B"
 	assert_eq(Record.result_label(rules), "RG")
+
+	var brawl = Rules.new("brawl")
+	brawl.captures_by_player = [0, 2, 1, 0]
+	brawl.move_count = Rules.BRAWL_LIMIT
+	assert_eq(Record.result_label(brawl), "G")
+	brawl.captures_by_player = [1, 1, 1, 1]
+	assert_eq(Record.result_label(brawl), "draw")
 
 
 func test_version_and_header() -> void:

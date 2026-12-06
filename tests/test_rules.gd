@@ -201,13 +201,13 @@ func test_attack_any_distance() -> void:
 
 func test_pair_elimination() -> void:
 	_clear()
-	# player0 = RG 两色都 <=1 -> 淘汰
+	# player0 = RG 两色都 <3 -> 淘汰
 	_place(3, 3, "R")
 	_place(4, 4, "G")
-	# player1 = BY 存活
+	# player1 = BY 有至少一种颜色 >=3 -> 存活
 	_place(0, 3, "B")
 	_place(1, 3, "B")
-	_place(2, 3, "Y")
+	_place(2, 3, "B")
 	_place(3, 5, "Y")
 	var res: Dictionary = r.check_result()
 	assert_true(res["over"])
@@ -217,11 +217,13 @@ func test_pair_elimination() -> void:
 func test_pair_not_eliminated_if_one_color_alive() -> void:
 	_clear()
 	_place(3, 3, "R")
-	_place(4, 4, "R")  # R=2 >1 -> player0 存活
+	_place(4, 4, "R")
+	_place(5, 3, "R")  # R=3 -> player0 存活
 	_place(0, 3, "B")
 	_place(1, 3, "B")
+	_place(2, 3, "B")  # B=3 -> player1 存活
 	var res: Dictionary = r.check_result()
-	assert_false(res["over"], "只要有一种颜色 >1 就不被淘汰")
+	assert_false(res["over"], "只要有一种颜色 >=3 就不被淘汰")
 
 
 func test_four_player_elimination() -> void:
@@ -236,6 +238,99 @@ func test_four_player_elimination() -> void:
 	assert_true(res["over"])
 	assert_eq(res["winner"], 0, "红方获胜")
 	assert_eq(r.players.size(), 4)
+
+
+# ---------------------------------------------------------------- 大乱斗
+
+func test_brawl_setup() -> void:
+	r = Rules.new("brawl")
+	assert_eq(r.mode, "brawl")
+	assert_eq(r.players.size(), 4)
+	assert_eq(r.captures_by_player.size(), 4)
+	for captures in r.captures_by_player:
+		assert_eq(int(captures), 0, "大乱斗开局吃子数应为 0")
+	assert_eq(r.active_players().size(), 4, "大乱斗开局四方都存活")
+	assert_false(bool(r.check_result()["over"]), "大乱斗开局不应结束")
+
+
+func test_brawl_turn_rotation() -> void:
+	r = Rules.new("brawl")
+	assert_eq(r.current_player, 0)
+	r.end_turn()
+	assert_eq(r.current_player, 1)
+	r.end_turn()
+	assert_eq(r.current_player, 2)
+	r.end_turn()
+	assert_eq(r.current_player, 3)
+	r.end_turn()
+	assert_eq(r.current_player, 0)
+
+
+func test_brawl_attack_counts_capture() -> void:
+	r = Rules.new("brawl")
+	_clear()
+	_place(0, 3, "R")
+	_place(1, 3, "R")
+	_place(3, 3, "B")
+	r.current_player = 0
+	var res: Dictionary = r.apply({"from": 21, "to": 24, "type": "attack"})
+	assert_true(bool(res.get("ok", false)), "大乱斗吃子应合法")
+	assert_eq(int(r.captures_by_player[0]), 1, "红方吃子数应累加")
+	assert_eq(int(r.captures_by_player[1]), 0, "其他玩家吃子数不变")
+
+
+func test_brawl_capture_limit_winner() -> void:
+	r = Rules.new("brawl")
+	r.captures_by_player = [0, 2, 1, 0]
+	r.move_count = Rules.BRAWL_LIMIT
+	var res: Dictionary = r.check_result()
+	assert_true(bool(res["over"]), "满 100 步应结束")
+	assert_eq(int(res["winner"]), 1, "吃子最多的绿方获胜")
+	assert_eq(str(res["reason"]), "capture_limit")
+	assert_false(bool(res["draw"]))
+
+
+func test_brawl_capture_limit_tie() -> void:
+	r = Rules.new("brawl")
+	r.captures_by_player = [1, 1, 1, 1]
+	r.move_count = Rules.BRAWL_LIMIT
+	var res: Dictionary = r.check_result()
+	assert_true(bool(res["over"]), "满 100 步应结束")
+	assert_eq(int(res["winner"]), -1, "吃子数并列应平局")
+	assert_eq(str(res["reason"]), "capture_limit")
+	assert_true(bool(res["draw"]))
+
+
+func test_repetition_counts_material_winner() -> void:
+	r = Rules.new("pair")
+	_clear()
+	_place(3, 3, "R")
+	_place(3, 4, "R")
+	_place(5, 5, "R")
+	_place(0, 3, "B")
+	_place(1, 3, "B")
+	r.force_draw()
+	var res: Dictionary = r.check_result()
+	assert_true(bool(res["over"]), "重复局面应结束")
+	assert_eq(int(res["winner"]), 0, "场上棋子更多的红绿方获胜")
+	assert_eq(str(res["reason"]), "repetition")
+	assert_eq(res["board_counts"], [3, 2])
+
+
+func test_repetition_equal_material_draw() -> void:
+	r = Rules.new("pair")
+	_clear()
+	_place(3, 3, "R")
+	_place(3, 4, "R")
+	_place(5, 5, "R")
+	_place(0, 3, "B")
+	_place(1, 3, "B")
+	_place(2, 3, "B")
+	r.force_draw()
+	var res: Dictionary = r.check_result()
+	assert_true(bool(res["over"]), "重复局面应结束")
+	assert_eq(int(res["winner"]), -1, "棋子数相同应平局")
+	assert_true(bool(res["draw"]))
 
 
 # ---------------------------------------------------------------- 回合
