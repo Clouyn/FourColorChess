@@ -56,8 +56,9 @@ func _ready() -> void:
 
 
 func _default_quality() -> String:
-	# 网页端默认低画质，先保证加载和帧率；玩家可在设置里改。
-	return "low" if OS.has_feature("web") else "medium"
+	# 网页端也默认中画质：Compatibility 渲染器本身开销较低，
+	# 中档可以保留阴影和更清晰的分辨率；低端设备仍可在设置里切回低档。
+	return "medium"
 
 
 func load_settings() -> void:

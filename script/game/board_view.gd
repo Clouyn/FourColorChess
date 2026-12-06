@@ -70,17 +70,7 @@ func _setup() -> void:
 func _setup_environment() -> void:
 	var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
 	if _is_compatibility_renderer:
-		# Web 使用的 Compatibility 渲染器没有桌面版的后期光效，
-		# 单独提高对比度和饱和度，避免画面发灰发淡。
-		env.ssao_enabled = false
-		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-		env.tonemap_exposure = 1.0
-		env.ambient_light_energy = 0.5
-		env.glow_enabled = false
-		env.adjustment_enabled = true
-		env.adjustment_saturation = 1.16
-		env.adjustment_contrast = 1.06
-		env.adjustment_brightness = 1.0
+		_setup_compatibility_environment(env)
 	elif _is_mobile_renderer:
 		env.ssao_enabled = false
 		env.tonemap_exposure = 1.15
@@ -96,6 +86,80 @@ func _setup_environment() -> void:
 		env.ssao_horizon = 0.06
 		env.ssao_sharpness = 0.95
 		env.ssao_light_affect = 0.05
+
+
+## Web/Compatibility 没有可靠的天光和地面着色，地面改用不受光照的
+## 米色 shader，避免被灯光打成死白，同时保留桌面端的柔和底色。
+func _setup_compatibility_environment(env: Environment) -> void:
+	env.ssao_enabled = false
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.960, 0.910, 0.830)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.80, 0.95)
+	env.ambient_light_energy = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.15
+	env.glow_intensity = 0.14
+	env.adjustment_saturation = 0.85
+	env.adjustment_contrast = 0.98
+	env.adjustment_brightness = 1.20
+
+	# Compatibility 的地面会被灯光打成死白，改用不受光照的暖米色 shader，
+	# 并降低直射光，保留桌面端柔和的明暗关系。
+	for light_name in ["Sun", "Fill", "Fill2", "Rim"]:
+		var light := get_node_or_null(light_name) as Light3D
+		if light != null:
+			light.light_energy *= 0.25
+
+	var ground := get_node_or_null("Ground") as MeshInstance3D
+	if ground != null:
+		var shader := Shader.new()
+		shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec3 ground_color : source_color = vec3(1.0, 0.88, 0.73);
+
+void fragment() {
+	ALBEDO = ground_color;
+}
+"""
+		var ground_mat := ShaderMaterial.new()
+		ground_mat.shader = shader
+		ground.material_override = ground_mat
+	_add_compatibility_board_shadow()
+
+
+## 地面改为不受光材质后补一层柔和投影，保留桌面端的落桌感。
+func _add_compatibility_board_shadow() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.24, 0.18, 0.12, 0.22))
+	gradient.set_color(1, Color(0.24, 0.18, 0.12, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = texture
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(0.66, 0.66)
+
+	var shadow := MeshInstance3D.new()
+	shadow.name = "CompatibilityBoardShadow"
+	shadow.mesh = plane
+	shadow.material_override = material
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadow.position = Vector3(0.0, -0.018, 0.0)
+	add_child(shadow)
 
 
 ## 棋子/阴影/高亮是重复内容，按固定数量建池；场景里只放三个空容器。

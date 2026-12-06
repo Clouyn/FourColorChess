@@ -9,21 +9,23 @@ static func apply(level: String, scene: Node = null) -> void:
 		return
 	var root := tree.root
 	var compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	var supports_aa := not compatibility
+	# Compatibility 不支持 FXAA，但能开 MSAA；棋局负载很小，
+	# Web 端也用 MSAA 让棋子边缘和桌面端一样柔和。
 
 	match level:
 		"low":
-			root.scaling_3d_scale = 0.70
+			# 低画质关闭 MSAA，靠稍高的内部分辨率避免网页画面过糊。
+			root.scaling_3d_scale = 0.80 if compatibility else 0.70
 			root.msaa_3d = Viewport.MSAA_DISABLED
 			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		"high":
 			root.scaling_3d_scale = 1.0
-			root.msaa_3d = Viewport.MSAA_4X if supports_aa else Viewport.MSAA_DISABLED
-			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if supports_aa else Viewport.SCREEN_SPACE_AA_DISABLED
+			root.msaa_3d = Viewport.MSAA_4X
+			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if compatibility else Viewport.SCREEN_SPACE_AA_FXAA
 		_:
-			root.scaling_3d_scale = 0.85
-			root.msaa_3d = Viewport.MSAA_2X if supports_aa else Viewport.MSAA_DISABLED
-			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if supports_aa else Viewport.SCREEN_SPACE_AA_DISABLED
+			root.scaling_3d_scale = 0.95 if compatibility else 0.85
+			root.msaa_3d = Viewport.MSAA_4X if compatibility else Viewport.MSAA_2X
+			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if compatibility else Viewport.SCREEN_SPACE_AA_FXAA
 
 	if scene == null:
 		scene = tree.current_scene

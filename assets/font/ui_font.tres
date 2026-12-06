@@ -4,7 +4,8 @@
 [ext_resource type="FontFile" path="res://assets/font/NotoSansSC-UI-1.ttf" id="2_cjk1"]
 [ext_resource type="FontFile" path="res://assets/font/NotoSansSC-UI-2.ttf" id="3_cjk2"]
 [ext_resource type="FontFile" path="res://assets/font/NotoSansSC-UI-3.ttf" id="4_cjk3"]
+[ext_resource type="FontFile" path="res://assets/font/NotoSansSC-UI-4.woff2" id="5_cjk4"]
 
 [resource]
 base_font = ExtResource("1_base")
-fallbacks = Array[Font]([ExtResource("2_cjk1"), ExtResource("3_cjk2"), ExtResource("4_cjk3")])
+fallbacks = Array[Font]([ExtResource("2_cjk1"), ExtResource("3_cjk2"), ExtResource("4_cjk3"), ExtResource("5_cjk4")])

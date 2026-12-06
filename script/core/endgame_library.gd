@@ -77,29 +77,52 @@ static func describe(path: String, source: String) -> Dictionary:
 	}
 
 
-## 导入社区残局：先校验能作为残局使用，再复制到 user://，返回新路径。
+## 导入社区残局文件：读取文本后走统一的 import_text。
 static func import_file(source_path: String) -> Dictionary:
 	if not source_path.to_lower().ends_with(".4cc"):
 		return {"ok": false, "error": "只能导入 .4cc 棋谱文件"}
-	var entry := describe(source_path, "community")
-	if not bool(entry.get("ok", false)):
-		return {"ok": false, "error": "无法读取棋谱：%s" % str(entry.get("error", ""))}
+	var source := FileAccess.open(source_path, FileAccess.READ)
+	if source == null:
+		return {"ok": false, "error": "无法打开源文件"}
+	var text := source.get_as_text()
+	source.close()
+	return import_text(text, source_path.get_file())
+
+
+## 从浏览器选择的文本导入社区残局：校验、重放并写入 user://。
+static func import_text(text: String, file_name: String) -> Dictionary:
+	if not file_name.to_lower().ends_with(".4cc"):
+		return {"ok": false, "error": "只能导入 .4cc 棋谱文件"}
+	if text.strip_edges().is_empty():
+		return {"ok": false, "error": "源文件为空"}
+
+	var parsed := Record.parse(text)
+	if not bool(parsed.get("ok", false)):
+		return {"ok": false, "error": "无法读取棋谱：%s" % str(parsed.get("error", ""))}
+
+	var base_name := file_name.get_file().get_basename().strip_edges()
+	if base_name.is_empty():
+		base_name = "endgame"
+	var meta: Dictionary = parsed.get("meta", {})
+	var title := str(meta.get("title", "")).strip_edges()
+	if title.is_empty():
+		title = base_name
+	var entry := {
+		"path": base_name + ".4cc",
+		"source": "community",
+		"title": title,
+		"desc": str(meta.get("desc", "")).strip_edges(),
+		"mode": str(parsed.get("mode", "pair")),
+		"moves": parsed.get("moves", []),
+		"meta": meta,
+		"ok": true,
+		"error": "",
+	}
 	var checked := build_state(entry)
 	if not bool(checked.get("ok", false)):
 		return {"ok": false, "error": "残局不可用：%s" % str(checked.get("error", ""))}
 
-	var source := FileAccess.open(source_path, FileAccess.READ)
-	if source == null:
-		return {"ok": false, "error": "无法打开源文件"}
-	var data := source.get_buffer(source.get_length())
-	source.close()
-	if data.is_empty():
-		return {"ok": false, "error": "源文件为空"}
-
 	_ensure_community_dir()
-	var base_name := source_path.get_file().get_basename().strip_edges()
-	if base_name.is_empty():
-		base_name = "endgame"
 	var dest := COMMUNITY_DIR.path_join(base_name + ".4cc")
 	var suffix := 2
 	while FileAccess.file_exists(dest):
@@ -109,13 +132,13 @@ static func import_file(source_path: String) -> Dictionary:
 	var target := FileAccess.open(dest, FileAccess.WRITE)
 	if target == null:
 		return {"ok": false, "error": "无法写入用户目录"}
-	target.store_buffer(data)
+	target.store_string(text)
 	target.close()
 	return {
 		"ok": true,
 		"error": "",
 		"path": dest,
-		"title": str(entry.get("title", "")),
+		"title": title,
 	}
 
 

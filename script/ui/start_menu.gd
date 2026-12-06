@@ -4,6 +4,7 @@ extends "res://script/ui/ui_animation.gd"
 
 const AiEngine = preload("res://script/core/ai_engine.gd")
 const Record = preload("res://script/core/record.gd")
+const WebFilePicker = preload("res://script/core/web_file_picker.gd")
 
 @onready var mode_title: RichTextLabel = $Window/ModeTitle
 @onready var pair_mode: Button = $Window/PairMode
@@ -13,6 +14,7 @@ const Record = preload("res://script/core/record.gd")
 @onready var difficulty: Button = $Window/Difficulty
 
 var _import_dialog: FileDialog = null
+var _web_picker: Node = null
 var _dialog: AcceptDialog = null
 
 
@@ -130,6 +132,9 @@ func _on_online_game() -> void:
 
 func _on_import_record() -> void:
 	Global.tutorial_mode = false
+	if OS.has_feature("web"):
+		_open_web_import()
+		return
 	if _import_dialog == null:
 		_import_dialog = FileDialog.new()
 		_import_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -142,8 +147,27 @@ func _on_import_record() -> void:
 	_import_dialog.popup_centered_ratio(0.7)
 
 
+## Web 没有系统文件对话框，用浏览器文件输入框代替。
+func _open_web_import() -> void:
+	if _web_picker == null:
+		_web_picker = WebFilePicker.new()
+		_web_picker.file_selected.connect(_on_web_import_file)
+		add_child(_web_picker)
+	_web_picker.open(".4cc,.txt")
+
+
+func _on_web_import_file(_file_name: String, text: String) -> void:
+	if text.is_empty():
+		_show_import_error("导入失败：\n无法读取文件内容")
+		return
+	_apply_imported_record(Record.parse(text))
+
+
 func _on_import_file_selected(path: String) -> void:
-	var parsed: Dictionary = Record.parse_file(path)
+	_apply_imported_record(Record.parse_file(path))
+
+
+func _apply_imported_record(parsed: Dictionary) -> void:
 	if not bool(parsed.get("ok", false)):
 		_show_import_error("导入失败：\n" + str(parsed.get("error", "")))
 		return

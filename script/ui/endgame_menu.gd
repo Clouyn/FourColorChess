@@ -5,6 +5,7 @@ extends "res://script/ui/ui_animation.gd"
 ## 社区残局只从 user://endgame/community/ 读取，不再扫描项目目录。
 
 const EndgameLibrary = preload("res://script/core/endgame_library.gd")
+const WebFilePicker = preload("res://script/core/web_file_picker.gd")
 
 @onready var _window: Panel = $Window
 @onready var _official_tab: Button = $Window/OfficialTab
@@ -27,6 +28,7 @@ var _touch_scrolling: bool = false
 var _suppress_select: bool = false
 var _dragged: bool = false
 var _import_dialog: FileDialog
+var _web_picker: Node
 var _delete_dialog: ConfirmationDialog
 var _pending_delete: Dictionary = {}
 
@@ -61,14 +63,15 @@ func _ready() -> void:
 
 
 func _setup_dialogs() -> void:
-	_import_dialog = FileDialog.new()
-	_import_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_import_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	_import_dialog.filters = PackedStringArray(["*.4cc ; 四色棋谱"])
-	_import_dialog.title = "导入残局"
-	_import_dialog.use_native_dialog = true
-	_import_dialog.file_selected.connect(_on_import_file_selected)
-	add_child(_import_dialog)
+	if not OS.has_feature("web"):
+		_import_dialog = FileDialog.new()
+		_import_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_import_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_import_dialog.filters = PackedStringArray(["*.4cc ; 四色棋谱"])
+		_import_dialog.title = "导入残局"
+		_import_dialog.use_native_dialog = true
+		_import_dialog.file_selected.connect(_on_import_file_selected)
+		add_child(_import_dialog)
 
 	_delete_dialog = ConfirmationDialog.new()
 	_delete_dialog.title = "删除残局"
@@ -198,11 +201,33 @@ func _on_start() -> void:
 func _on_import() -> void:
 	if _source != "community":
 		return
+	if OS.has_feature("web"):
+		_open_web_import()
+		return
 	_import_dialog.popup_centered_ratio(0.8)
 
 
+## Web 没有系统文件对话框，用浏览器文件输入框代替。
+func _open_web_import() -> void:
+	if _web_picker == null:
+		_web_picker = WebFilePicker.new()
+		_web_picker.file_selected.connect(_on_web_import_file)
+		add_child(_web_picker)
+	_web_picker.open(".4cc")
+
+
+func _on_web_import_file(file_name: String, text: String) -> void:
+	if text.is_empty():
+		_status.text = "导入失败：无法读取文件内容"
+		return
+	_apply_import_result(EndgameLibrary.import_text(text, file_name))
+
+
 func _on_import_file_selected(path: String) -> void:
-	var result: Dictionary = EndgameLibrary.import_file(path)
+	_apply_import_result(EndgameLibrary.import_file(path))
+
+
+func _apply_import_result(result: Dictionary) -> void:
 	if not bool(result.get("ok", false)):
 		_status.text = "导入失败：%s" % str(result.get("error", "未知错误"))
 		return
