@@ -8,8 +8,12 @@ const Rules = preload("res://script/core/rules.gd")
 const Record = preload("res://script/core/record.gd")
 const AiEngine = preload("res://script/core/ai_engine.gd")
 
-## 触摸/鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
+## 鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
 const TAP_MAX_DISTANCE := 20.0
+## 触摸的容差要按视口比例算：iPhone 横屏 expand 时视口会被拉宽，
+## 固定的 20px 只有约 7~9 个 CSS 点，手指轻微抖动就会取消点选。
+const TOUCH_TAP_RATIO := 0.04
+const TOUCH_TAP_MIN_DISTANCE := 36.0
 ## 触摸事件之后的一小段时间内忽略鼠标事件。浏览器会把一次触摸再补发成
 ## 鼠标点击，Godot 的触摸转鼠标也会产生重复事件；直接处理触摸后，
 ## 这些紧跟其后的鼠标事件必须忽略，否则一次点选会被执行两次。
@@ -40,7 +44,12 @@ var _ai_running: bool = false
 var _leave_requested: bool = false
 var _press_active: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
+var _press_is_touch: bool = false
+var _press_travel: float = 0.0
 var _tap_cancelled: bool = false
+## 当前这次点按对应的手指编号。Web/iOS 的触摸 index 不保证从 0 开始，
+## 不能把 index > 0 直接当成第二根手指，否则后续点按会全部被忽略。
+var _touch_index: int = -1
 var _last_touch_msec: int = -100000
 var _position_counts: Dictionary = {}
 
@@ -164,17 +173,14 @@ func save_record() -> void:
 
 
 func handle_input(event: InputEvent) -> void:
-	if _ai_running:
-		_press_active = false
-		return
-	if game_over:
-		_press_active = false
+	if _ai_running or game_over:
+		_cancel_press()
 		return
 	if net_online and rules.current_player != _local_player_index():
-		_press_active = false
+		_cancel_press()
 		return
 	if use_ai and rules.current_player != human_player:
-		_press_active = false
+		_cancel_press()
 		return
 	# iOS / Web 上触摸不一定会被转换成鼠标事件，所以点选直接处理触摸；
 	# 触摸之后紧跟的鼠标事件（系统或浏览器补发）由时间窗口过滤掉。
@@ -182,44 +188,94 @@ func handle_input(event: InputEvent) -> void:
 		_last_touch_msec = Time.get_ticks_msec()
 
 	if event is InputEventScreenTouch:
-		if event.index > 0:
-			# 第二根手指按下（双指缩放）时，取消这次点选。
-			if event.pressed:
-				_tap_cancelled = true
-			return
 		if event.pressed:
-			_begin_press(event.position)
+			if not _press_active:
+				# 上一根手指的抬起事件丢失时也能重新开始。
+				_touch_index = event.index
+				_begin_press(event.position, true)
+			elif not _press_is_touch:
+				# Web 上触摸会先被引擎补发成鼠标按下。这里其实是同一次按压，
+				# 直接升级成触摸，不能把它当成“第二根手指”而取消。
+				_touch_index = event.index
+				_begin_press(event.position, true)
+			elif event.index != _touch_index:
+				# 第一根手指还按着时又按下第二根（双指缩放），取消点选。
+				_tap_cancelled = true
+			else:
+				_begin_press(event.position, true)
 		else:
-			_finish_press(event.position)
+			# 部分 Web 平台的 touchend index 和 touchstart 不一致；
+			# 双指已经由 _tap_cancelled 处理，这里只要还按着就结束这次点按。
+			if _press_active:
+				_finish_press(event.position)
+				_touch_index = -1
 		return
 	if event is InputEventScreenDrag:
-		if _press_active and event.position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
-			_tap_cancelled = true
+		# 只累加相对位移：部分平台上 touchmove 与 touchstart 的绝对坐标尺度
+		# 可能不一致，用绝对位置相减会把每次点按都误判成滑动。
+		if _press_active:
+			if event.index == _touch_index:
+				_press_travel += event.relative.length()
+				if _press_travel > _tap_limit():
+					_tap_cancelled = true
+			else:
+				_tap_cancelled = true
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if not event.pressed and _press_active and _press_is_touch:
+			# 触摸抬起事件丢失时，用浏览器补发的鼠标抬起兜底。
+			_finish_press(event.position)
+			return
 		if Time.get_ticks_msec() - _last_touch_msec < TOUCH_MOUSE_SUPPRESS_MS:
 			return
 		if event.pressed:
-			_begin_press(event.position)
+			_begin_press(event.position, false)
 		else:
 			_finish_press(event.position)
 
 
-func _begin_press(position: Vector2) -> void:
+func _begin_press(position: Vector2, is_touch: bool) -> void:
 	_press_active = true
 	_press_pos = position
+	_press_is_touch = is_touch
+	_press_travel = 0.0
 	_tap_cancelled = false
+	if not is_touch:
+		_touch_index = -1
+
+
+func _cancel_press() -> void:
+	_press_active = false
+	_press_is_touch = false
+	_press_travel = 0.0
+	_tap_cancelled = false
+	_touch_index = -1
+
+
+func _tap_limit() -> float:
+	if not _press_is_touch:
+		return TAP_MAX_DISTANCE
+	var size := get_viewport().get_visible_rect().size
+	return maxf(TOUCH_TAP_MIN_DISTANCE, minf(size.x, size.y) * TOUCH_TAP_RATIO)
 
 
 func _finish_press(position: Vector2) -> void:
 	if not _press_active:
 		return
+	var was_touch := _press_is_touch
 	_press_active = false
+	_press_is_touch = false
+	_touch_index = -1
 	var cancelled := _tap_cancelled
 	_tap_cancelled = false
-	if cancelled or position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
+	if cancelled:
 		return
-	var index: int = _view.pick_index(position)
+	# 触摸用按下位置拾取：部分 Web 平台的 touchend 坐标与 touchstart 尺度不同，
+	# 用抬起位置反而会选空或选错。鼠标仍按抬起位置判断。
+	var pick_pos := _press_pos if was_touch else position
+	if not was_touch and position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
+		return
+	var index: int = _view.pick_index(pick_pos)
 	if index >= 0:
 		_handle_click(index)
 
