@@ -5,6 +5,7 @@ extends "res://script/ui/ui_animation.gd"
 const AiEngine = preload("res://script/core/ai_engine.gd")
 const Record = preload("res://script/core/record.gd")
 const WebFilePicker = preload("res://script/core/web_file_picker.gd")
+const CustomDialogScene = preload("res://scene/custom_dialog.tscn")
 
 @onready var mode_title: RichTextLabel = $Window/ModeTitle
 @onready var pair_mode: Button = $Window/PairMode
@@ -14,10 +15,11 @@ const WebFilePicker = preload("res://script/core/web_file_picker.gd")
 @onready var difficulty: Button = $Window/Difficulty
 @onready var side_button: Button = $Window/Side
 @onready var ai_hint: RichTextLabel = $Window/AIHint
+@onready var _import_record: Button = $Window/ImportRecord
 
 var _import_dialog: FileDialog = null
-var _web_picker: Node = null
-var _dialog: AcceptDialog = null
+var _web_picker = null
+var _custom_dialog: CustomDialog = null
 
 
 func _ready() -> void:
@@ -36,6 +38,11 @@ func _ready() -> void:
 	_update_difficulty_text()
 	_update_side_ui()
 	_set_mode_buttons_disabled(false)
+	if OS.has_feature("web"):
+		_web_picker = WebFilePicker.new()
+		_web_picker.file_selected.connect(_on_web_import_file)
+		add_child(_web_picker)
+		_web_picker.bind(_import_record, ".4cc,.txt")
 	if has_node("Window/OnlineGame"):
 		$Window/OnlineGame.pressed.connect(_on_online_game)
 	if has_endgame:
@@ -45,6 +52,11 @@ func _ready() -> void:
 	initial()
 	ready_animation($Window, $Window.position, 0.8, 0)
 	nodes_ready_animation(Vector2(0, viewport_size.y / 2), 0.8, 0.02, $Window)
+
+
+func _process(_delta: float) -> void:
+	if _web_picker != null:
+		_web_picker.set_enabled(_custom_dialog == null or not _custom_dialog.visible)
 
 
 func _apply_selected_endgame() -> void:
@@ -238,9 +250,11 @@ func _apply_imported_record(parsed: Dictionary) -> void:
 
 
 func _show_import_error(text: String) -> void:
-	if _dialog == null:
-		_dialog = AcceptDialog.new()
-		_dialog.title = "棋谱"
-		add_child(_dialog)
-	_dialog.dialog_text = text
-	_dialog.popup_centered()
+	_ensure_custom_dialog().show_message("棋谱", text)
+
+
+func _ensure_custom_dialog() -> CustomDialog:
+	if _custom_dialog == null:
+		_custom_dialog = CustomDialogScene.instantiate() as CustomDialog
+		add_child(_custom_dialog)
+	return _custom_dialog

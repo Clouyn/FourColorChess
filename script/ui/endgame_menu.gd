@@ -6,6 +6,7 @@ extends "res://script/ui/ui_animation.gd"
 
 const EndgameLibrary = preload("res://script/core/endgame_library.gd")
 const WebFilePicker = preload("res://script/core/web_file_picker.gd")
+const CustomDialogScene = preload("res://scene/custom_dialog.tscn")
 
 @onready var _window: Panel = $Window
 @onready var _official_tab: Button = $Window/OfficialTab
@@ -28,8 +29,8 @@ var _touch_scrolling: bool = false
 var _suppress_select: bool = false
 var _dragged: bool = false
 var _import_dialog: FileDialog
-var _web_picker: Node
-var _delete_dialog: ConfirmationDialog
+var _web_picker = null
+var _custom_dialog: CustomDialog = null
 var _pending_delete: Dictionary = {}
 
 
@@ -58,6 +59,11 @@ func _ready() -> void:
 	$Window/Back.pressed.connect(_on_back)
 
 	_setup_dialogs()
+	if OS.has_feature("web"):
+		_web_picker = WebFilePicker.new()
+		_web_picker.file_selected.connect(_on_web_import_file)
+		add_child(_web_picker)
+		_web_picker.bind(_import, ".4cc")
 	_official_tab.button_pressed = true
 	_set_source("official")
 
@@ -73,12 +79,17 @@ func _setup_dialogs() -> void:
 		_import_dialog.file_selected.connect(_on_import_file_selected)
 		add_child(_import_dialog)
 
-	_delete_dialog = ConfirmationDialog.new()
-	_delete_dialog.title = "删除残局"
-	_delete_dialog.ok_button_text = "删除"
-	_delete_dialog.cancel_button_text = "取消"
-	_delete_dialog.confirmed.connect(_on_delete_confirmed)
-	add_child(_delete_dialog)
+
+func _ensure_custom_dialog() -> CustomDialog:
+	if _custom_dialog == null:
+		_custom_dialog = CustomDialogScene.instantiate() as CustomDialog
+		add_child(_custom_dialog)
+	return _custom_dialog
+
+
+func _process(_delta: float) -> void:
+	if _web_picker != null:
+		_web_picker.set_enabled(_custom_dialog == null or not _custom_dialog.visible)
 
 
 func _on_back() -> void:
@@ -254,8 +265,12 @@ func _on_delete() -> void:
 	if str(entry.get("source", "")) != "community":
 		return
 	_pending_delete = entry
-	_delete_dialog.dialog_text = "确定删除社区残局：\n%s？" % str(entry.get("title", "残局"))
-	_delete_dialog.popup_centered()
+	var dlg := _ensure_custom_dialog()
+	dlg.show_confirm("删除残局", "确定删除社区残局：\n%s？" % str(entry.get("title", "残局")), "删除", "取消")
+	if await dlg.closed:
+		_on_delete_confirmed()
+	else:
+		_pending_delete = {}
 
 
 func _on_delete_confirmed() -> void:
