@@ -84,6 +84,60 @@ func player_name_for_index(index: int) -> String:
 	return str(p.get("name", "")) if not p.is_empty() else ""
 
 
+# ---------------------------------------------------------------- 双人阵营
+
+## 某位玩家选择的阵营：0 = 红绿，1 = 蓝黄，-1 = 无。
+func camp_of_peer(id: int) -> int:
+	var p := player_by_id(id)
+	return int(p.get("camp", -1)) if not p.is_empty() else -1
+
+
+func local_camp() -> int:
+	if local_index < 0:
+		return -1
+	var p := player_by_index(local_index)
+	return int(p.get("camp", -1)) if not p.is_empty() else -1
+
+
+## 规则里的玩家下标：双人按所选阵营，四人/大乱斗按加入顺序。
+func local_player_index(game_mode: String) -> int:
+	if Rules.normalize_mode(game_mode) == Rules.MODE_PAIR:
+		return local_camp()
+	return local_index
+
+
+func player_index_for_peer(id: int, game_mode: String) -> int:
+	if Rules.normalize_mode(game_mode) == Rules.MODE_PAIR:
+		return camp_of_peer(id)
+	return player_index_of_peer(id)
+
+
+func player_name_for_player(player_index: int, game_mode: String) -> String:
+	if Rules.normalize_mode(game_mode) == Rules.MODE_PAIR:
+		for p in players:
+			if int(p.get("camp", -1)) == player_index:
+				return str(p.get("name", ""))
+		return ""
+	return player_name_for_index(player_index)
+
+
+## 双人模式必须红绿、蓝黄各一人才能开局；“无”只是等待分配的状态。
+func camps_ready() -> bool:
+	if Rules.normalize_mode(mode) != Rules.MODE_PAIR:
+		return true
+	var red_green := 0
+	var blue_yellow := 0
+	for p in players:
+		if not bool(p.get("online", false)):
+			continue
+		var c := int(p.get("camp", -1))
+		if c == 0:
+			red_green += 1
+		elif c == 1:
+			blue_yellow += 1
+	return red_green == 1 and blue_yellow == 1
+
+
 func online_count() -> int:
 	var n := 0
 	for p in players:
@@ -123,9 +177,11 @@ func host_game(game_mode: String, player_name: String, port: int) -> int:
 		"id": multiplayer.get_unique_id(),
 		"index": 0,
 		"name": local_name,
+		"camp": -1,
 		"color": color_for_index(0),
 		"online": true,
 	}]
+	_refresh_player_colors()
 	players_changed.emit()
 	return OK
 
@@ -153,6 +209,42 @@ func join_game(ip: String, port: int, player_name: String) -> int:
 	players = []
 	local_index = -1
 	return OK
+
+
+## 玩家在开局前选择自己的阵营（-1 = 无），由房主统一同步。
+func request_camp(value: int) -> void:
+	if not is_online or game_running:
+		return
+	if Rules.normalize_mode(mode) != Rules.MODE_PAIR:
+		return
+	var next := int(value)
+	if next != 0 and next != 1:
+		next = -1
+	if is_server:
+		_assign_camp(multiplayer.get_unique_id(), next)
+	else:
+		request_camp_rpc.rpc_id(1, next)
+
+
+@rpc("any_peer")
+func request_camp_rpc(value: int) -> void:
+	if not is_server or game_running:
+		return
+	if Rules.normalize_mode(mode) != Rules.MODE_PAIR:
+		return
+	var next := int(value)
+	if next != 0 and next != 1:
+		next = -1
+	_assign_camp(multiplayer.get_remote_sender_id(), next)
+
+
+func _assign_camp(id: int, value: int) -> void:
+	var p := player_by_id(id)
+	if p.is_empty():
+		return
+	p["camp"] = value
+	_refresh_player_colors()
+	_sync_players()
 
 
 func leave() -> void:
@@ -192,6 +284,7 @@ func _on_peer_connected(id: int) -> void:
 		"id": id,
 		"index": idx,
 		"name": "玩家%d" % (idx + 1),
+		"camp": -1,
 		"color": color_for_index(idx),
 		"online": true,
 	})
@@ -254,7 +347,23 @@ func sync_players(new_mode: String, data: Array) -> void:
 	players_changed.emit()
 
 
+func _refresh_player_colors() -> void:
+	var pair := Rules.normalize_mode(mode) == Rules.MODE_PAIR
+	for p in players:
+		if pair:
+			var c := int(p.get("camp", -1))
+			if c == 0:
+				p["color"] = str(COLORS["pair"][0])
+			elif c == 1:
+				p["color"] = str(COLORS["pair"][1])
+			else:
+				p["color"] = "#8b5a2b"
+		else:
+			p["color"] = color_for_index(int(p.get("index", -1)))
+
+
 func _sync_players() -> void:
+	_refresh_player_colors()
 	var data: Array = players.duplicate(true)
 	sync_players.rpc(mode, data)
 	sync_players(mode, data)
@@ -275,6 +384,8 @@ func start_game() -> void:
 	if not is_server:
 		return
 	if online_count() < capacity():
+		return
+	if not camps_ready():
 		return
 	game_running = true
 	_begin_game()

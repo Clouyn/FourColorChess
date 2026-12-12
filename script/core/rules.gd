@@ -39,7 +39,7 @@ var board: Array = []
 ## "pair" = 红绿 vs 蓝黄；"four" = 红/绿/蓝/黄 各自为战；
 ## "brawl" = 大乱斗，四人规则 + 100 步吃子数决胜。
 var mode: String = MODE_PAIR
-## 每位玩家控制的颜色：pair -> [["R","G"], ["B","Y"]]；
+## 每位玩家控制的颜色：pair -> [["R","G"], ["B","Y"]]（红绿固定先手）；
 ## four / brawl -> [["R"],["G"],["B"],["Y"]]。
 var players: Array = []
 ## 当前行动玩家在 players 中的下标。

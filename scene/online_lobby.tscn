@@ -247,6 +247,24 @@ offset_bottom = 876.0
 theme_override_colors/font_color = Color(0.22, 0.16, 0.1, 1)
 theme_override_font_sizes/font_size = 24
 
+[node name="Camp" type="Button" parent="Window"]
+layout_mode = 0
+offset_left = 1240.0
+offset_top = 116.0
+offset_right = 1800.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "我的阵营：无"
+
 [node name="PlayersTitle" type="Label" parent="Window" unique_id=522706366]
 layout_mode = 0
 offset_left = 1240.0
@@ -311,6 +329,7 @@ text = "同一局域网内：房主创建房间，其他玩家输入房主的局
 [connection signal="button_up" from="Window/PairMode" to="." method="_on_pair_mode"]
 [connection signal="button_up" from="Window/FourPersonMode" to="." method="_on_four_mode"]
 [connection signal="button_up" from="Window/BrawlMode" to="." method="_on_brawl_mode"]
+[connection signal="button_up" from="Window/Camp" to="." method="_on_camp"]
 [connection signal="button_up" from="Window/CreateServer" to="." method="_on_host"]
 [connection signal="button_up" from="Window/JoinServer" to="." method="_on_join"]
 [connection signal="button_up" from="Window/StartGame" to="." method="_on_start"]

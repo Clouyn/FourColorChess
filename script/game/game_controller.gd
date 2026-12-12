@@ -10,6 +10,10 @@ const AiEngine = preload("res://script/core/ai_engine.gd")
 
 ## 触摸/鼠标按下后移动超过这个距离就视为“滑动”，不再当作点选。
 const TAP_MAX_DISTANCE := 20.0
+## 触摸事件之后的一小段时间内忽略鼠标事件。浏览器会把一次触摸再补发成
+## 鼠标点击，Godot 的触摸转鼠标也会产生重复事件；直接处理触摸后，
+## 这些紧跟其后的鼠标事件必须忽略，否则一次点选会被执行两次。
+const TOUCH_MOUSE_SUPPRESS_MS := 500
 ## 规则 2.0：同一局面（棋盘 + 当前玩家）出现 3 次即进入重复局面判定。
 const REPETITION_DRAW_LIMIT := 3
 
@@ -21,6 +25,8 @@ var mode_label: String = ""
 var use_ai: bool = false
 var ai_level: int = 2
 var net_online: bool = false
+## 人机双人模式下玩家执哪一方：0 = 红绿（先手），1 = 蓝黄（后手）。
+var human_player: int = 0
 
 var game_over: bool = false
 var selected_index: int = -1
@@ -35,6 +41,7 @@ var _leave_requested: bool = false
 var _press_active: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _tap_cancelled: bool = false
+var _last_touch_msec: int = -100000
 var _position_counts: Dictionary = {}
 
 @onready var net_game: FourColorNetGame = get_node("/root/NetGame") as FourColorNetGame
@@ -57,6 +64,12 @@ func start_normal() -> void:
 	net_online = net_game.is_online
 	use_ai = Global.is_ai_open and not net_online
 	ai_level = clampi(Global.ai_level, 1, Global.DIFFICULTY.size())
+	human_player = 0
+	if use_ai:
+		if mode == Rules.MODE_PAIR:
+			human_player = 1 if int(Global.human_side) == 1 else 0
+		else:
+			human_player = clampi(int(Global.human_color), 0, 3)
 	rules = Rules.new(mode)
 	if net_online:
 		mode_label = "联机·" + Record.mode_text(mode)
@@ -104,6 +117,12 @@ func start_from_state(state, mode: String, use_ai_flag: bool, ai_level_hint: int
 	net_online = false
 	rules = state
 	use_ai = use_ai_flag
+	human_player = 0
+	if use_ai:
+		if mode == Rules.MODE_PAIR:
+			human_player = 1 if int(Global.human_side) == 1 else 0
+		else:
+			human_player = clampi(int(Global.human_color), 0, 3)
 	Global.game_mode = mode
 	Global.is_ai_open = use_ai
 	if use_ai:
@@ -151,33 +170,58 @@ func handle_input(event: InputEvent) -> void:
 	if game_over:
 		_press_active = false
 		return
-	if net_online and rules.current_player != net_game.local_index:
+	if net_online and rules.current_player != _local_player_index():
 		_press_active = false
 		return
-	if use_ai and rules.current_player != 0:
+	if use_ai and rules.current_player != human_player:
 		_press_active = false
 		return
+	# iOS / Web 上触摸不一定会被转换成鼠标事件，所以点选直接处理触摸；
+	# 触摸之后紧跟的鼠标事件（系统或浏览器补发）由时间窗口过滤掉。
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_last_touch_msec = Time.get_ticks_msec()
+
 	if event is InputEventScreenTouch:
-		# 第二根手指按下（双指缩放）时，取消这次点选。
-		if event.pressed and event.index > 0:
-			_tap_cancelled = true
+		if event.index > 0:
+			# 第二根手指按下（双指缩放）时，取消这次点选。
+			if event.pressed:
+				_tap_cancelled = true
+			return
+		if event.pressed:
+			_begin_press(event.position)
+		else:
+			_finish_press(event.position)
 		return
 	if event is InputEventScreenDrag:
 		if _press_active and event.position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
 			_tap_cancelled = true
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if Time.get_ticks_msec() - _last_touch_msec < TOUCH_MOUSE_SUPPRESS_MS:
+			return
 		if event.pressed:
-			_press_active = true
-			_press_pos = event.position
-			_tap_cancelled = false
-		elif _press_active:
-			_press_active = false
-			if not _tap_cancelled and event.position.distance_to(_press_pos) <= TAP_MAX_DISTANCE:
-				var index: int = _view.pick_index(event.position)
-				if index >= 0:
-					_handle_click(index)
-			_tap_cancelled = false
+			_begin_press(event.position)
+		else:
+			_finish_press(event.position)
+
+
+func _begin_press(position: Vector2) -> void:
+	_press_active = true
+	_press_pos = position
+	_tap_cancelled = false
+
+
+func _finish_press(position: Vector2) -> void:
+	if not _press_active:
+		return
+	_press_active = false
+	var cancelled := _tap_cancelled
+	_tap_cancelled = false
+	if cancelled or position.distance_to(_press_pos) > TAP_MAX_DISTANCE:
+		return
+	var index: int = _view.pick_index(position)
+	if index >= 0:
+		_handle_click(index)
 
 
 # ---------------------------------------------------------------- 交互
@@ -264,7 +308,7 @@ func _apply_action(action: Dictionary) -> bool:
 func _on_net_action_requested(action: Dictionary, sender_id: int) -> void:
 	if not net_online or not net_game.is_server or game_over or _ai_running:
 		return
-	if net_game.player_index_of_peer(sender_id) != rules.current_player:
+	if net_game.player_index_for_peer(sender_id, rules.mode) != rules.current_player:
 		return
 	_execute(action)
 
@@ -307,14 +351,14 @@ func _after_turn() -> void:
 	_update_status()
 	if game_over:
 		return
-	if use_ai and not _ai_running and rules.current_player != 0:
+	if use_ai and not _ai_running and rules.current_player != human_player:
 		_run_ai_turns()
 
 
 func _run_ai_turns() -> void:
 	_ai_running = true
 	var passes := 0
-	while not game_over and not _leave_requested and use_ai and rules.current_player != 0:
+	while not game_over and not _leave_requested and use_ai and rules.current_player != human_player:
 		_hud.set_status("%s　AI 思考中…" % mode_label)
 		await get_tree().create_timer(0.2).timeout
 		_runner.reset_cancel()
@@ -415,9 +459,15 @@ func _update_status() -> void:
 		_hud.set_status_color(Color(0.22, 0.16, 0.10))
 
 
+func _local_player_index() -> int:
+	if not net_online:
+		return human_player
+	return net_game.local_player_index(rules.mode)
+
+
 func _player_name(player_index: int) -> String:
 	if net_online:
-		var net_name: String = net_game.player_name_for_index(player_index)
+		var net_name: String = net_game.player_name_for_player(player_index, rules.mode)
 		if not net_name.is_empty():
 			return net_name
 	if rules.mode == "four" or rules.mode == "brawl":

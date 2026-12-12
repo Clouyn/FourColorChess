@@ -174,14 +174,32 @@ text = "难度：普通"
 
 [node name="AIHint" type="RichTextLabel" parent="Window" unique_id=1231814960]
 layout_mode = 0
-offset_left = 936.0
+offset_left = 1324.0
 offset_top = 400.0
-offset_right = 2088.0
+offset_right = 1800.0
 offset_bottom = 500.0
 theme_override_colors/default_color = Color(0.623529, 0.501961, 0.160784, 1)
-theme_override_font_sizes/normal_font_size = 28
-text = "人机：你执红（双人执红绿）
+theme_override_font_sizes/normal_font_size = 24
+text = "人机：你执红绿
 其余玩家由 AI 操作"
+
+[node name="Side" type="Button" parent="Window"]
+layout_mode = 0
+offset_left = 936.0
+offset_top = 392.0
+offset_right = 1300.0
+offset_bottom = 512.0
+theme_override_colors/font_color = Color(0.666667, 0.560784, 0.262745, 1)
+theme_override_colors/font_focus_color = Color(0.67, 0.60568, 0.4288, 1)
+theme_override_colors/font_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.670588, 0.603922, 0.427451, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = ExtResource("2_panel")
+theme_override_styles/pressed = ExtResource("3_press")
+theme_override_styles/hover = ExtResource("3_press")
+theme_override_styles/focus = ExtResource("3_press")
+text = "先后手：先手"
 
 [node name="EndgameMode" type="Button" parent="Window" unique_id=180752007]
 layout_mode = 0
@@ -288,6 +306,7 @@ text = "局域网联机"
 [connection signal="button_up" from="Window/BrawlMode" to="." method="_on_brawl_mode"]
 [connection signal="button_up" from="Window/AIOpen" to="." method="_on_ai_open"]
 [connection signal="button_up" from="Window/Difficulty" to="." method="_on_difficulty"]
+[connection signal="button_up" from="Window/Side" to="." method="_on_side"]
 [connection signal="button_up" from="Window/EndgameMode" to="." method="_on_endgame_mode"]
 [connection signal="button_up" from="Window/TutorialMode" to="." method="_on_tutorial_mode"]
 [connection signal="button_up" from="Window/StartGame" to="." method="_on_start_game"]

@@ -12,6 +12,8 @@ const WebFilePicker = preload("res://script/core/web_file_picker.gd")
 @onready var brawl_mode: Button = $Window/BrawlMode
 @onready var ai_open: TextureButton = $Window/AIOpen
 @onready var difficulty: Button = $Window/Difficulty
+@onready var side_button: Button = $Window/Side
+@onready var ai_hint: RichTextLabel = $Window/AIHint
 
 var _import_dialog: FileDialog = null
 var _web_picker: Node = null
@@ -24,11 +26,15 @@ func _ready() -> void:
 		Global.game_mode = "pair"
 		Global.is_ai_open = false
 		Global.ai_level = 2
+	# 残局也回到默认执红/先手，避免选择器隐藏时保留了上一次的后手/颜色。
+	Global.human_side = 0
+	Global.human_color = 0
 	Global.replay_record = {}
 	Global.tutorial_mode = false
 	mode_title.text = "游戏模式：双人模式"
 	ai_open.texture_normal = load("res://assets/button/" + str(Global.is_ai_open) + ".png")
 	_update_difficulty_text()
+	_update_side_ui()
 	_set_mode_buttons_disabled(false)
 	if has_node("Window/OnlineGame"):
 		$Window/OnlineGame.pressed.connect(_on_online_game)
@@ -49,6 +55,7 @@ func _apply_selected_endgame() -> void:
 	mode_title.text = "残局：%s" % [title]
 	_set_mode_buttons_disabled(true)
 	$Window/StartGame.text = "开始残局"
+	_update_side_ui()
 
 
 func _set_mode_buttons_disabled(value: bool) -> void:
@@ -67,6 +74,7 @@ func _on_pair_mode() -> void:
 		return
 	Global.game_mode = "pair"
 	mode_title.text = "游戏模式：双人模式"
+	_update_side_ui()
 
 
 func _on_four_person_mode() -> void:
@@ -74,6 +82,7 @@ func _on_four_person_mode() -> void:
 		return
 	Global.game_mode = "four"
 	mode_title.text = "游戏模式：四人模式"
+	_update_side_ui()
 
 
 func _on_brawl_mode() -> void:
@@ -81,11 +90,50 @@ func _on_brawl_mode() -> void:
 		return
 	Global.game_mode = "brawl"
 	mode_title.text = "游戏模式：大乱斗"
+	_update_side_ui()
 
 
 func _on_ai_open() -> void:
 	Global.is_ai_open = not Global.is_ai_open
 	ai_open.texture_normal = load("res://assets/button/" + str(Global.is_ai_open) + ".png")
+	_update_side_ui()
+
+
+## 人机双人选择先手/后手；人机四人/大乱斗选择自己执哪种颜色。
+func _on_side() -> void:
+	if not Global.endgame_start.is_empty():
+		return
+	if Global.game_mode == "pair":
+		Global.human_side = 1 - Global.human_side
+	else:
+		Global.human_color = (int(Global.human_color) + 1) % 4
+	_update_side_ui()
+
+
+func _update_side_ui() -> void:
+	var pair := Global.game_mode == "pair"
+	var locked := not Global.endgame_start.is_empty()
+	var color_names := ["红方", "绿方", "蓝方", "黄方"]
+	var color_index := clampi(int(Global.human_color), 0, 3)
+
+	side_button.visible = Global.is_ai_open and not locked
+	side_button.disabled = locked
+	if pair:
+		side_button.text = "先后手：先手" if Global.human_side == 0 else "先后手：后手"
+	else:
+		side_button.text = "执子：%s" % color_names[color_index]
+
+	if pair and Global.is_ai_open:
+		if Global.human_side == 0:
+			ai_hint.text = "人机：你执红绿（先手）\nAI 执蓝黄（后手）"
+		else:
+			ai_hint.text = "人机：你执蓝黄（后手）\nAI 执红绿（先手）"
+	elif pair:
+		ai_hint.text = "本地：红绿先手\n两位玩家轮流操作"
+	elif Global.is_ai_open:
+		ai_hint.text = "人机：你执%s\n其余三方由 AI 操作" % color_names[color_index]
+	else:
+		ai_hint.text = "本地：红方先手\n四位玩家轮流操作"
 
 
 func _on_difficulty() -> void:
